@@ -161,10 +161,11 @@ public class WorkshopDetail {
             return null;
         }
         if (amount.stripTrailingZeros().scale() > MONETARY_SCALE) {
-            throw new DomainException(fieldLabel + " cannot have more than 2 decimal places");
+            throw new DomainException(fieldLabel + " cannot have more than " + MONETARY_SCALE + " decimal places");
         }
         if (amount.compareTo(MIN_COST) < 0 || amount.compareTo(MAX_COST) > 0) {
-            throw new DomainException(fieldLabel + " must be between 0.00 and 99999999.99");
+            throw new DomainException(fieldLabel + " must be between "
+                    + MIN_COST.toPlainString() + " and " + MAX_COST.toPlainString());
         }
         return amount.setScale(MONETARY_SCALE, RoundingMode.HALF_UP);
     }

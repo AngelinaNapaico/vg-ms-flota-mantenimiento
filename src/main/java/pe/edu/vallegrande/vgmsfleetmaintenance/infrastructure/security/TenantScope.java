@@ -27,12 +27,12 @@ import java.util.stream.Collectors;
 public record TenantScope(boolean all, String municipalityId, String entityId, String actor, Set<String> roles) {
 
     private static final Set<String> ENTITY_WIDE_ROLES = Set.of(
-            "SUPER_ADMIN",
-            "ADMIN",
-            "ENTIDAD_ADMIN",
-            "MUNICIPALIDAD_ADMIN",
-            "ANALISTA",
-            "ANALISTA_ENTIDAD");
+            RoleConstants.SUPER_ADMIN,
+            RoleConstants.ADMIN,
+            RoleConstants.ENTIDAD_ADMIN,
+            RoleConstants.MUNICIPALIDAD_ADMIN,
+            RoleConstants.ANALISTA,
+            RoleConstants.ANALISTA_ENTIDAD);
 
     public TenantScope(boolean all, String municipalityId, String entityId, Set<String> roles) {
         this(all, municipalityId, entityId, "ANONYMOUS", roles);
@@ -55,7 +55,7 @@ public record TenantScope(boolean all, String municipalityId, String entityId, S
                 .map(a -> a.startsWith("ROLE_") ? a.substring(5) : a)
                 .collect(Collectors.toUnmodifiableSet());
         Map<String, Object> claims = auth instanceof JwtAuthenticationToken jwt ? jwt.getTokenAttributes() : Map.of();
-        boolean isGlobalAdmin = roles.contains("SUPER_ADMIN");
+        boolean isGlobalAdmin = roles.contains(RoleConstants.SUPER_ADMIN);
 
         String actor = text(claims.get("dni"));
         if (actor == null) {
@@ -121,7 +121,9 @@ public record TenantScope(boolean all, String municipalityId, String entityId, S
         if (all) {
             return true;
         }
-        if (hasRole("MUNICIPALIDAD_ADMIN") || hasRole("ANALISTA") || hasRole("CIUDADANO")) {
+        if (hasRole(RoleConstants.MUNICIPALIDAD_ADMIN)
+                || hasRole(RoleConstants.ANALISTA)
+                || hasRole(RoleConstants.CIUDADANO)) {
             return false;
         }
         return entityId != null;
