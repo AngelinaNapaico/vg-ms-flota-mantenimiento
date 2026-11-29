@@ -255,8 +255,9 @@ class MaintenanceOrderTest {
 
         assertThrows(DomainException.class,
                 () -> WorkshopDetail.normalizeCost(new BigDecimal("10.123"), "Estimated cost"));
-        assertThrows(DomainException.class,
+        DomainException rangeException = assertThrows(DomainException.class,
                 () -> WorkshopDetail.normalizeCost(new BigDecimal("100000000.00"), "Estimated cost"));
+        assertEquals("Estimated cost must be between 0.00 and 99999999.99", rangeException.getMessage());
         assertThrows(DomainException.class,
                 () -> WorkshopDetail.normalizeCost(new BigDecimal("-1.00"), "Final cost"));
     }
