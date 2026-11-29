@@ -4,31 +4,34 @@ import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrder;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.TechnicalDischargeReport;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.WorkshopDetail;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderStatus;
-import reactor.core.publisher.Flux;
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderUpdateDetails;
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.PageRequest;
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.PageResult;
 import reactor.core.publisher.Mono;
 
 /**
- * Inbound port defining use case operations for the fleet maintenance lifecycle.
+ * Inbound port defining bounded queries and lifecycle commands for fleet
+ * maintenance orders.
  */
 public interface MaintenanceOrderUseCase {
 
-    Flux<MaintenanceOrder> findAll();
+    Mono<PageResult<MaintenanceOrder>> findAll(PageRequest pageRequest);
 
     Mono<MaintenanceOrder> findById(String id);
 
-    Mono<MaintenanceOrder> findByCode(String code);
+    Mono<MaintenanceOrder> findByCode(String code, String entityId);
 
-    Flux<MaintenanceOrder> findByResource(String resourceId);
+    Mono<PageResult<MaintenanceOrder>> findByResource(String resourceId, PageRequest pageRequest);
 
-    Flux<MaintenanceOrder> findByEntity(String entityId);
+    Mono<PageResult<MaintenanceOrder>> findByEntity(String entityId, PageRequest pageRequest);
 
-    Flux<MaintenanceOrder> findByStatus(OrderStatus status);
+    Mono<PageResult<MaintenanceOrder>> findByStatus(OrderStatus status, PageRequest pageRequest);
 
     Mono<MaintenanceOrder> create(MaintenanceOrder order);
 
     Mono<MaintenanceOrder> create(MaintenanceOrder order, String token);
 
-    Mono<MaintenanceOrder> update(String id, MaintenanceOrder order);
+    Mono<MaintenanceOrder> update(String id, OrderUpdateDetails updateDetails);
 
     Mono<MaintenanceOrder> assignWorkshop(String id, WorkshopDetail workshop);
 

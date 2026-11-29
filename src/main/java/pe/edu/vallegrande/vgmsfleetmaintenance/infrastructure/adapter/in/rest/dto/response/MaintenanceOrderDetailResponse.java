@@ -10,91 +10,89 @@ import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.MaintenanceType;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderPriority;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderStatus;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 /**
- * Detailed Response DTO for full maintenance order records.
- * 100% in English with dual property visibility for full backwards compatibility.
+ * Detailed REST response DTO for a single fleet maintenance order.
  */
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "Detalle exhaustivo de la orden de mantenimiento")
+@Schema(description = "Detailed fleet maintenance order record")
 public class MaintenanceOrderDetailResponse {
 
-    @Schema(description = "ID único de la orden", example = "64a4eb5a0bc35225f9459ce1")
+    @Schema(description = "Unique order identifier", example = "64a4eb5a0bc35225f9459ce1")
     private String id;
 
     @JsonProperty("orderCode")
-    @Schema(description = "Código de seguimiento institucional", example = "ORD-2026-0001")
+    @Schema(description = "Institutional tracking code", example = "ORD-2026-0001")
     private String orderCode;
 
     @JsonProperty("resourceId")
-    @Schema(description = "ID del recurso operativo", example = "64a4eb5a0bc35225f9459ce2")
+    @Schema(description = "Operational resource identifier", example = "64a4eb5a0bc35225f9459ce2")
     private String resourceId;
 
     @JsonProperty("resourcePlate")
-    @Schema(description = "Placa del vehículo", example = "EUA-911")
+    @Schema(description = "Vehicle license plate", example = "EUA-911")
     private String resourcePlate;
 
     @JsonProperty("entityId")
-    @Schema(description = "ID de la entidad propietaria", example = "ENT-001")
+    @Schema(description = "Owning entity identifier", example = "ENT-001")
     private String entityId;
 
     @JsonProperty("reportedByDni")
-    @Schema(description = "DNI de quien reportó el evento", example = "71234567")
+    @Schema(description = "Reporter identity", example = "71234567")
     private String reportedByDni;
 
     @JsonProperty("incidentId")
-    @Schema(description = "ID del incidente vinculado (si aplica)", example = "INC-2026-002")
+    @Schema(description = "Linked incident identifier", example = "INC-2026-002")
     private String incidentId;
 
     @JsonProperty("maintenanceType")
-    @Schema(description = "Tipo de mantenimiento")
+    @Schema(description = "Maintenance category")
     private MaintenanceType maintenanceType;
 
     @JsonProperty("orderStatus")
-    @Schema(description = "Estado actual del ciclo de vida")
+    @Schema(description = "Current lifecycle status")
     private OrderStatus orderStatus;
 
     @JsonProperty("priority")
-    @Schema(description = "Nivel de prioridad")
+    @Schema(description = "Priority level")
     private OrderPriority priority;
 
     @JsonProperty("failureReason")
-    @Schema(description = "Motivo de ingreso o síntoma", example = "Falla en sistema de frenos")
+    @Schema(description = "Failure symptom or requirement", example = "Brake system failure")
     private String failureReason;
 
     @JsonProperty("reportedMileage")
-    @Schema(description = "Kilometraje al ingresar", example = "85400")
+    @Schema(description = "Intake odometer reading", example = "85400")
     private Integer reportedMileage;
 
     @JsonProperty("workshopDetail")
-    @Schema(description = "Datos del taller asignado y diagnóstico preliminar")
+    @Schema(description = "Assigned workshop details")
     private WorkshopDetailResponse workshopDetail;
 
     @JsonProperty("technicalDischargeReport")
-    @Schema(description = "Informe técnico de alta y conformidad")
+    @Schema(description = "Technical discharge and conformity report")
     private TechnicalDischargeResponse technicalDischargeReport;
 
     @JsonProperty("remarks")
-    @Schema(description = "Observaciones o bitácora de la orden")
+    @Schema(description = "Operational remarks")
     private String remarks;
 
     @JsonProperty("status")
-    @Schema(description = "Estado del registro (A: Activo, I: Inactivo)", example = "A")
+    @Schema(description = "Record status (A: Active, I: Inactive)", example = "A")
     private String status;
 
     @JsonProperty("createdAt")
-    @Schema(description = "Fecha de registro en el sistema")
-    private LocalDateTime createdAt;
+    @Schema(description = "Creation UTC timestamp (ISO-8601)")
+    private Instant createdAt;
 
     @JsonProperty("updatedAt")
-    @Schema(description = "Fecha de última modificación")
-    private LocalDateTime updatedAt;
+    @Schema(description = "Last update UTC timestamp (ISO-8601)")
+    private Instant updatedAt;
 
-    // Métodos de compatibilidad con clientes existentes que esperan nombres en español
     @JsonProperty("codigoOrden")
     public String getOrderCodeCompat() { return orderCode; }
 
@@ -117,10 +115,10 @@ public class MaintenanceOrderDetailResponse {
     public String getRemarksCompat() { return remarks; }
 
     @JsonProperty("creadoEn")
-    public LocalDateTime getCreatedAtCompat() { return createdAt; }
+    public Instant getCreatedAtCompat() { return createdAt; }
 
     @JsonProperty("actualizadoEn")
-    public LocalDateTime getUpdatedAtCompat() { return updatedAt; }
+    public Instant getUpdatedAtCompat() { return updatedAt; }
 
     @JsonProperty("detalleTaller")
     public WorkshopDetailResponse getWorkshopDetailCompat() { return workshopDetail; }

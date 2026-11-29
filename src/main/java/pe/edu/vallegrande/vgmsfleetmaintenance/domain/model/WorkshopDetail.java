@@ -1,28 +1,24 @@
 package pe.edu.vallegrande.vgmsfleetmaintenance.domain.model;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.Getter;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.exception.DomainException;
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderValidationLimits;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 /**
- * Domain model for the assigned external mechanical workshop details.
- * Enforces exact decimal precision and monetary business bounds.
+ * Domain entity representing external mechanical workshop assignment details.
+ * Enforces mandatory workshop naming on assignment and exact monetary
+ * precision.
  */
-@Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
+@Getter
 public class WorkshopDetail {
 
-    public static final int MONETARY_SCALE = 2;
-    public static final BigDecimal MIN_COST = BigDecimal.ZERO.setScale(MONETARY_SCALE, RoundingMode.HALF_UP);
-    public static final BigDecimal MAX_COST = new BigDecimal("99999999.99");
+    public static final int MONETARY_SCALE = OrderValidationLimits.MONETARY_SCALE;
+    public static final BigDecimal MIN_COST = new BigDecimal(OrderValidationLimits.MIN_COST_TEXT);
+    public static final BigDecimal MAX_COST = new BigDecimal(OrderValidationLimits.MAX_COST_TEXT);
 
     private String workshopName;
     private String workshopRuc;
@@ -31,12 +27,133 @@ public class WorkshopDetail {
     private String workshopAddress;
     private BigDecimal estimatedCost;
     private BigDecimal finalCost;
-    private LocalDateTime estimatedDeliveryDate;
+    private Instant estimatedDeliveryDate;
     private String initialDiagnosis;
 
-    public void normalizeMonetaryAmounts() {
-        this.estimatedCost = normalizeCost(this.estimatedCost, "Estimated cost");
-        this.finalCost = normalizeCost(this.finalCost, "Final cost");
+    private WorkshopDetail(
+            String workshopName,
+            String workshopRuc,
+            String mechanicInCharge,
+            String contactPhone,
+            String workshopAddress,
+            BigDecimal estimatedCost,
+            BigDecimal finalCost,
+            Instant estimatedDeliveryDate,
+            String initialDiagnosis) {
+        this.workshopName = workshopName;
+        this.workshopRuc = workshopRuc;
+        this.mechanicInCharge = mechanicInCharge;
+        this.contactPhone = contactPhone;
+        this.workshopAddress = workshopAddress;
+        this.estimatedCost = normalizeCost(estimatedCost, "Estimated cost");
+        this.finalCost = normalizeCost(finalCost, "Final cost");
+        this.estimatedDeliveryDate = estimatedDeliveryDate;
+        this.initialDiagnosis = initialDiagnosis;
+    }
+
+    public static WorkshopDetail create(
+            String workshopName,
+            String workshopRuc,
+            String mechanicInCharge,
+            String contactPhone,
+            String workshopAddress,
+            BigDecimal estimatedCost,
+            BigDecimal finalCost,
+            Instant estimatedDeliveryDate,
+            String initialDiagnosis) {
+        if (workshopName == null || workshopName.trim().isEmpty()) {
+            throw new DomainException("Workshop name is required to assign a workshop");
+        }
+        return new WorkshopDetail(
+                workshopName.trim(),
+                workshopRuc,
+                mechanicInCharge,
+                contactPhone,
+                workshopAddress,
+                estimatedCost,
+                finalCost,
+                estimatedDeliveryDate,
+                initialDiagnosis);
+    }
+
+    public static WorkshopDetail partialUpdate(
+            String workshopName,
+            String workshopRuc,
+            String mechanicInCharge,
+            String contactPhone,
+            String workshopAddress,
+            BigDecimal estimatedCost,
+            BigDecimal finalCost,
+            Instant estimatedDeliveryDate,
+            String initialDiagnosis) {
+        String normalizedName = (workshopName != null && !workshopName.trim().isEmpty())
+                ? workshopName.trim()
+                : null;
+        return new WorkshopDetail(
+                normalizedName,
+                workshopRuc,
+                mechanicInCharge,
+                contactPhone,
+                workshopAddress,
+                estimatedCost,
+                finalCost,
+                estimatedDeliveryDate,
+                initialDiagnosis);
+    }
+
+    public static WorkshopDetail rehydrate(
+            String workshopName,
+            String workshopRuc,
+            String mechanicInCharge,
+            String contactPhone,
+            String workshopAddress,
+            BigDecimal estimatedCost,
+            BigDecimal finalCost,
+            Instant estimatedDeliveryDate,
+            String initialDiagnosis) {
+        return new WorkshopDetail(
+                workshopName,
+                workshopRuc,
+                mechanicInCharge,
+                contactPhone,
+                workshopAddress,
+                estimatedCost,
+                finalCost,
+                estimatedDeliveryDate,
+                initialDiagnosis);
+    }
+
+    void applyUpdatesFrom(WorkshopDetail updates) {
+        if (updates == null) {
+            return;
+        }
+        if (updates.workshopName != null && !updates.workshopName.isBlank()) {
+            this.workshopName = updates.workshopName;
+        }
+        if (updates.workshopRuc != null) {
+            this.workshopRuc = updates.workshopRuc;
+        }
+        if (updates.mechanicInCharge != null) {
+            this.mechanicInCharge = updates.mechanicInCharge;
+        }
+        if (updates.contactPhone != null) {
+            this.contactPhone = updates.contactPhone;
+        }
+        if (updates.workshopAddress != null) {
+            this.workshopAddress = updates.workshopAddress;
+        }
+        if (updates.estimatedCost != null) {
+            this.estimatedCost = normalizeCost(updates.estimatedCost, "Estimated cost");
+        }
+        if (updates.finalCost != null) {
+            this.finalCost = normalizeCost(updates.finalCost, "Final cost");
+        }
+        if (updates.estimatedDeliveryDate != null) {
+            this.estimatedDeliveryDate = updates.estimatedDeliveryDate;
+        }
+        if (updates.initialDiagnosis != null) {
+            this.initialDiagnosis = updates.initialDiagnosis;
+        }
     }
 
     public static BigDecimal normalizeCost(BigDecimal amount, String fieldLabel) {

@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "vg-ms-flota-mantenimiento API",
-    "description": "Postman Collection for Fleet and Maintenance Microservice - PRS Cañete Seguro (Standard PR241 / Hexagonal DDD)",
+    "description": "Postman Collection for Fleet Maintenance Microservice - PRS Canete Seguro",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -17,7 +17,7 @@
     },
     {
       "key": "entityId",
-      "value": "ENT-68ef45d12a8934bc78901234",
+      "value": "65ab12c98d7123ef45678901",
       "type": "string"
     }
   ],
@@ -28,12 +28,11 @@
         "method": "POST",
         "header": [
           { "key": "Content-Type", "value": "application/json" },
-          { "key": "Authorization", "value": "{{token}}" },
-          { "key": "X-Entity-Id", "value": "{{entityId}}" }
+          { "key": "Authorization", "value": "{{token}}" }
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"entityId\": \"ENT-68ef45d12a8934bc78901234\",\n  \"resourceId\": \"RES-001\",\n  \"resourceIdentifier\": \"E-01\",\n  \"resourceType\": \"AMBULANCE\",\n  \"maintenanceType\": \"CORRECTIVE\",\n  \"priority\": \"HIGH\",\n  \"problemDescription\": \"Fallo en sistema de frenos y cambio de pastillas\",\n  \"currentMileage\": 45200,\n  \"reportedBy\": \"Carlos Mendoza\"\n}"
+          "raw": "{\n  \"entityId\": \"{{entityId}}\",\n  \"resourceId\": \"68ef45d12a8934bc78901234\",\n  \"resourcePlate\": \"POL-102\",\n  \"maintenanceType\": \"CORRECTIVE\",\n  \"priority\": \"HIGH\",\n  \"failureReason\": \"Brake pressure loss after patrol\",\n  \"reportedMileage\": 45200,\n  \"remarks\": \"Vehicle immobilized at central depot\"\n}"
         },
         "url": {
           "raw": "{{baseUrl}}",
@@ -42,16 +41,19 @@
       }
     },
     {
-      "name": "2. List All Orders",
+      "name": "2. List Orders (Paginated)",
       "request": {
         "method": "GET",
         "header": [
-          { "key": "Authorization", "value": "{{token}}" },
-          { "key": "X-Entity-Id", "value": "{{entityId}}" }
+          { "key": "Authorization", "value": "{{token}}" }
         ],
         "url": {
-          "raw": "{{baseUrl}}",
-          "host": ["{{baseUrl}}"]
+          "raw": "{{baseUrl}}?page=0&size=20",
+          "host": ["{{baseUrl}}"],
+          "query": [
+            { "key": "page", "value": "0" },
+            { "key": "size", "value": "20" }
+          ]
         }
       }
     },
@@ -60,8 +62,7 @@
       "request": {
         "method": "GET",
         "header": [
-          { "key": "Authorization", "value": "{{token}}" },
-          { "key": "X-Entity-Id", "value": "{{entityId}}" }
+          { "key": "Authorization", "value": "{{token}}" }
         ],
         "url": {
           "raw": "{{baseUrl}}/:id",
@@ -75,13 +76,12 @@
       "request": {
         "method": "GET",
         "header": [
-          { "key": "Authorization", "value": "{{token}}" },
-          { "key": "X-Entity-Id", "value": "{{entityId}}" }
+          { "key": "Authorization", "value": "{{token}}" }
         ],
         "url": {
-          "raw": "{{baseUrl}}/code/:trackingCode",
+          "raw": "{{baseUrl}}/codes/:code",
           "host": ["{{baseUrl}}"],
-          "variable": [{ "key": "trackingCode", "value": "MNT-2026-0001" }]
+          "variable": [{ "key": "code", "value": "ORD-2026-ABC123" }]
         }
       }
     },
@@ -90,144 +90,67 @@
       "request": {
         "method": "GET",
         "header": [
-          { "key": "Authorization", "value": "{{token}}" },
-          { "key": "X-Entity-Id", "value": "{{entityId}}" }
+          { "key": "Authorization", "value": "{{token}}" }
         ],
         "url": {
-          "raw": "{{baseUrl}}/resource/:resourceId",
+          "raw": "{{baseUrl}}/resources/:resourceId?page=0&size=20",
           "host": ["{{baseUrl}}"],
-          "variable": [{ "key": "resourceId", "value": "RES-001" }]
+          "query": [
+            { "key": "page", "value": "0" },
+            { "key": "size", "value": "20" }
+          ],
+          "variable": [{ "key": "resourceId", "value": "68ef45d12a8934bc78901234" }]
         }
       }
     },
     {
-      "name": "6. Get Orders by Status",
+      "name": "6. Get Orders by Entity ID",
       "request": {
         "method": "GET",
         "header": [
-          { "key": "Authorization", "value": "{{token}}" },
-          { "key": "X-Entity-Id", "value": "{{entityId}}" }
+          { "key": "Authorization", "value": "{{token}}" }
         ],
         "url": {
-          "raw": "{{baseUrl}}/status/:status",
+          "raw": "{{baseUrl}}/entities/:entityId?page=0&size=20",
           "host": ["{{baseUrl}}"],
-          "variable": [{ "key": "status", "value": "PENDING" }]
+          "query": [
+            { "key": "page", "value": "0" },
+            { "key": "size", "value": "20" }
+          ],
+          "variable": [{ "key": "entityId", "value": "{{entityId}}" }]
         }
       }
     },
     {
-      "name": "7. Get Order Detail by ID",
+      "name": "7. Get Orders by Status",
       "request": {
         "method": "GET",
         "header": [
-          { "key": "Authorization", "value": "{{token}}" },
-          { "key": "X-Entity-Id", "value": "{{entityId}}" }
+          { "key": "Authorization", "value": "{{token}}" }
         ],
         "url": {
-          "raw": "{{baseUrl}}/:id/detail",
+          "raw": "{{baseUrl}}/statuses/:status?page=0&size=20",
           "host": ["{{baseUrl}}"],
-          "variable": [{ "key": "id", "value": "670c521193b2a543f019bb44" }]
+          "query": [
+            { "key": "page", "value": "0" },
+            { "key": "size", "value": "20" }
+          ],
+          "variable": [{ "key": "status", "value": "REGISTERED" }]
         }
       }
     },
     {
-      "name": "8. Assign Workshop",
+      "name": "8. Update Order",
       "request": {
-        "method": "PATCH",
+        "method": "PUT",
         "header": [
           { "key": "Content-Type", "value": "application/json" },
-          { "key": "Authorization", "value": "{{token}}" },
-          { "key": "X-Entity-Id", "value": "{{entityId}}" }
+          { "key": "Authorization", "value": "{{token}}" }
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"workshopName\": \"Taller Central Cañete\",\n  \"workshopAddress\": \"Av. Mariscal Benavides 1234\",\n  \"contactPhone\": \"987654321\",\n  \"workDescription\": \"Reparación integral de frenos\",\n  \"estimatedDeliveryDate\": \"2026-10-30T18:00:00Z\",\n  \"estimatedCost\": 850.50\n}"
+          "raw": "{\n  \"failureReason\": \"Updated brake and suspension diagnostic\",\n  \"reportedMileage\": 45250,\n  \"priority\": \"CRITICAL\"\n}"
         },
-        "url": {
-          "raw": "{{baseUrl}}/:id/workshop",
-          "host": ["{{baseUrl}}"],
-          "variable": [{ "key": "id", "value": "670c521193b2a543f019bb44" }]
-        }
-      }
-    },
-    {
-      "name": "9. Start Maintenance",
-      "request": {
-        "method": "PATCH",
-        "header": [
-          { "key": "Authorization", "value": "{{token}}" },
-          { "key": "X-Entity-Id", "value": "{{entityId}}" }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/:id/in-maintenance",
-          "host": ["{{baseUrl}}"],
-          "variable": [{ "key": "id", "value": "670c521193b2a543f019bb44" }]
-        }
-      }
-    },
-    {
-      "name": "10. Register Technical Discharge",
-      "request": {
-        "method": "PATCH",
-        "header": [
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "Authorization", "value": "{{token}}" },
-          { "key": "X-Entity-Id", "value": "{{entityId}}" }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"reportNumber\": \"INF-2026-089\",\n  \"technicianName\": \"Ing. Juan Pérez\",\n  \"workPerformed\": \"Cambio completo de discos y pastillas de freno\",\n  \"replacedParts\": \"Discos de freno delanteros, pastillas cerámicas\",\n  \"actualCost\": 820.00,\n  \"operationalApproval\": true\n}"
-        },
-        "url": {
-          "raw": "{{baseUrl}}/:id/discharge",
-          "host": ["{{baseUrl}}"],
-          "variable": [{ "key": "id", "value": "670c521193b2a543f019bb44" }]
-        }
-      }
-    },
-    {
-      "name": "11. Cancel Order",
-      "request": {
-        "method": "PATCH",
-        "header": [
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "Authorization", "value": "{{token}}" },
-          { "key": "X-Entity-Id", "value": "{{entityId}}" }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"cancellationReason\": \"Error en ingreso de recurso\"\n}"
-        },
-        "url": {
-          "raw": "{{baseUrl}}/:id/cancel",
-          "host": ["{{baseUrl}}"],
-          "variable": [{ "key": "id", "value": "670c521193b2a543f019bb44" }]
-        }
-      }
-    },
-    {
-      "name": "12. Close Order",
-      "request": {
-        "method": "PATCH",
-        "header": [
-          { "key": "Authorization", "value": "{{token}}" },
-          { "key": "X-Entity-Id", "value": "{{entityId}}" }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/:id/close",
-          "host": ["{{baseUrl}}"],
-          "variable": [{ "key": "id", "value": "670c521193b2a543f019bb44" }]
-        }
-      }
-    },
-    {
-      "name": "13. Soft Delete Order",
-      "request": {
-        "method": "DELETE",
-        "header": [
-          { "key": "Authorization", "value": "{{token}}" },
-          { "key": "X-Entity-Id", "value": "{{entityId}}" }
-        ],
         "url": {
           "raw": "{{baseUrl}}/:id",
           "host": ["{{baseUrl}}"],
@@ -236,15 +159,85 @@
       }
     },
     {
-      "name": "14. Restore Order",
+      "name": "9. Assign Workshop",
       "request": {
         "method": "PATCH",
         "header": [
-          { "key": "Authorization", "value": "{{token}}" },
-          { "key": "X-Entity-Id", "value": "{{entityId}}" }
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "{{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"workshopName\": \"Taller Central Canete\",\n  \"workshopRuc\": \"20601234567\",\n  \"contactPhone\": \"987654321\",\n  \"workshopAddress\": \"Av. Mariscal Benavides 1234\",\n  \"initialDiagnosis\": \"Full brake assembly overhaul\",\n  \"estimatedDeliveryDate\": \"2027-10-30T18:00:00Z\",\n  \"estimatedCost\": 850.50\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/:id/assign-workshop",
+          "host": ["{{baseUrl}}"],
+          "variable": [{ "key": "id", "value": "670c521193b2a543f019bb44" }]
+        }
+      }
+    },
+    {
+      "name": "10. Start Repair",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "{{token}}" }
         ],
         "url": {
-          "raw": "{{baseUrl}}/:id/restore",
+          "raw": "{{baseUrl}}/:id/start-repair",
+          "host": ["{{baseUrl}}"],
+          "variable": [{ "key": "id", "value": "670c521193b2a543f019bb44" }]
+        }
+      }
+    },
+    {
+      "name": "11. Pass to Quality Control",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "{{token}}" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/:id/quality-control",
+          "host": ["{{baseUrl}}"],
+          "variable": [{ "key": "id", "value": "670c521193b2a543f019bb44" }]
+        }
+      }
+    },
+    {
+      "name": "12. Issue Technical Discharge",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "{{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"technicalVerdict\": \"Road-tested; braking and engine systems operational\",\n  \"testsPerformed\": \"Brake bench and thermal inspection\",\n  \"exitMileage\": 45310,\n  \"finalCost\": 820.00,\n  \"remarks\": \"6-month warranty applied\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/:id/technical-discharge",
+          "host": ["{{baseUrl}}"],
+          "variable": [{ "key": "id", "value": "670c521193b2a543f019bb44" }]
+        }
+      }
+    },
+    {
+      "name": "13. Cancel Order",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "{{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Duplicate intake ticket\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/:id/cancel",
           "host": ["{{baseUrl}}"],
           "variable": [{ "key": "id", "value": "670c521193b2a543f019bb44" }]
         }

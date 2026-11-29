@@ -10,75 +10,73 @@ import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.MaintenanceType;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderPriority;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderStatus;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 /**
- * Summary Response DTO for maintenance orders list and tables.
- * 100% in English with dual property visibility for full backwards compatibility.
+ * Summary REST response DTO for fleet maintenance order listings.
  */
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "Resumen de orden de mantenimiento vehicular")
+@Schema(description = "Fleet maintenance order summary")
 public class MaintenanceOrderResponse {
 
-    @Schema(description = "ID único de la orden", example = "64a4eb5a0bc35225f9459ce1")
+    @Schema(description = "Unique order identifier", example = "64a4eb5a0bc35225f9459ce1")
     private String id;
 
     @JsonProperty("orderCode")
-    @Schema(description = "Código de seguimiento institucional", example = "ORD-2026-0001")
+    @Schema(description = "Institutional tracking code", example = "ORD-2026-0001")
     private String orderCode;
 
     @JsonProperty("resourceId")
-    @Schema(description = "ID del recurso operativo", example = "64a4eb5a0bc35225f9459ce2")
+    @Schema(description = "Operational resource identifier", example = "64a4eb5a0bc35225f9459ce2")
     private String resourceId;
 
     @JsonProperty("resourcePlate")
-    @Schema(description = "Placa del vehículo", example = "EUA-911")
+    @Schema(description = "Vehicle license plate", example = "EUA-911")
     private String resourcePlate;
 
     @JsonProperty("entityId")
-    @Schema(description = "ID de la entidad propietaria", example = "ENT-001")
+    @Schema(description = "Owning entity identifier", example = "ENT-001")
     private String entityId;
 
     @JsonProperty("reportedByDni")
-    @Schema(description = "DNI de quien reportó el evento", example = "71234567")
+    @Schema(description = "Reporter identity", example = "71234567")
     private String reportedByDni;
 
     @JsonProperty("maintenanceType")
-    @Schema(description = "Tipo de mantenimiento")
+    @Schema(description = "Maintenance category")
     private MaintenanceType maintenanceType;
 
     @JsonProperty("orderStatus")
-    @Schema(description = "Estado actual del ciclo de vida")
+    @Schema(description = "Current lifecycle status")
     private OrderStatus orderStatus;
 
     @JsonProperty("priority")
-    @Schema(description = "Nivel de prioridad")
+    @Schema(description = "Priority level")
     private OrderPriority priority;
 
     @JsonProperty("failureReason")
-    @Schema(description = "Motivo de ingreso o síntoma", example = "Falla en sistema de frenos")
+    @Schema(description = "Failure symptom or requirement", example = "Brake system failure")
     private String failureReason;
 
     @JsonProperty("reportedMileage")
-    @Schema(description = "Kilometraje al ingresar", example = "85400")
+    @Schema(description = "Intake odometer reading", example = "85400")
     private Integer reportedMileage;
 
     @JsonProperty("createdAt")
-    @Schema(description = "Fecha de registro en el sistema")
-    private LocalDateTime createdAt;
+    @Schema(description = "Creation UTC timestamp (ISO-8601)")
+    private Instant createdAt;
 
     @JsonProperty("updatedAt")
-    @Schema(description = "Fecha de última modificación")
-    private LocalDateTime updatedAt;
+    @Schema(description = "Last update UTC timestamp (ISO-8601)")
+    private Instant updatedAt;
 
     @JsonProperty("status")
-    @Schema(description = "Estado del registro (A: Activo, I: Inactivo)", example = "A")
+    @Schema(description = "Record status (A: Active, I: Inactive)", example = "A")
     private String status;
 
-    // Métodos de compatibilidad con clientes existentes que esperan nombres en español
     @JsonProperty("codigoOrden")
     public String getOrderCodeCompat() { return orderCode; }
 
@@ -98,8 +96,8 @@ public class MaintenanceOrderResponse {
     public Integer getReportedMileageCompat() { return reportedMileage; }
 
     @JsonProperty("creadoEn")
-    public LocalDateTime getCreatedAtCompat() { return createdAt; }
+    public Instant getCreatedAtCompat() { return createdAt; }
 
     @JsonProperty("actualizadoEn")
-    public LocalDateTime getUpdatedAtCompat() { return updatedAt; }
+    public Instant getUpdatedAtCompat() { return updatedAt; }
 }

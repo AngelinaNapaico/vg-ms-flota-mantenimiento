@@ -14,12 +14,11 @@ import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 /**
- * MongoDB document entity representing the "maintenance_orders" collection.
- * Includes tenant compound index, optimistic locking versioning,
- * and lifecycle tracking fields.
+ * MongoDB document representing the "maintenance_orders" collection.
+ * Audit timestamps (createdAt, updatedAt) use java.time.Instant persisted as UTC BSON ISODate.
  */
 @Data
 @Builder
@@ -93,9 +92,9 @@ public class MaintenanceOrderDocument {
 
     @CreatedDate
     @Field("createdAt")
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     @LastModifiedDate
     @Field("updatedAt")
-    private LocalDateTime updatedAt;
+    private Instant updatedAt;
 }

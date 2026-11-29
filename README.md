@@ -66,20 +66,23 @@ pe.edu.vallegrande.caneteseguro.fleet
 
 ## 4. Endpoints Principales (`/api/v1/maintenance-orders`)
 
+Todas las respuestas exitosas y de error utilizan el sobre uniforme `ApiResponse<T>` y las consultas de colección retornan `PageResponse<MaintenanceOrderResponse>` (`page`, `size`).
+
 | Método | Endpoint | Descripción | Roles Autorizados |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/maintenance-orders` | Listar todas las órdenes de mantenimiento | READ_ROLES |
+| `GET` | `/api/v1/maintenance-orders?page=0&size=20` | Listar órdenes paginadas (acotadas al tenant/usuario) | READ_ROLES |
 | `GET` | `/api/v1/maintenance-orders/{id}` | Obtener orden por ID | READ_ROLES |
-| `GET` | `/api/v1/maintenance-orders/code/{code}` | Buscar orden por código (ej: `ORD-2026-XXXX`) | READ_ROLES |
-| `GET` | `/api/v1/maintenance-orders/resource/{resourceId}` | Historial de taller de un vehículo específico | READ_ROLES |
-| `GET` | `/api/v1/maintenance-orders/entity/{entityId}` | Listar órdenes por entidad | READ_ROLES |
-| `GET` | `/api/v1/maintenance-orders/status/{status}` | Listar órdenes filtradas por estado | READ_ROLES |
-| `POST` | `/api/v1/maintenance-orders` | Crear orden y pasar vehículo a `EN_MANTENIMIENTO` | WRITE_ROLES |
-| `PATCH`| `/api/v1/maintenance-orders/{id}/workshop` | Asignar taller mecánico y presupuesto estimado | WRITE_ROLES |
-| `PATCH`| `/api/v1/maintenance-orders/{id}/start-repair` | Pasar orden al estado `IN_WORKSHOP` | WRITE_ROLES |
-| `PATCH`| `/api/v1/maintenance-orders/{id}/quality-control` | Pasar orden al estado `QUALITY_CONTROL` | WRITE_ROLES |
-| `POST` | `/api/v1/maintenance-orders/{id}/technical-discharge` | Emitir alta técnica, finalizar orden y rehabilitar a `DISPONIBLE` | WRITE_ROLES |
-| `PATCH`| `/api/v1/maintenance-orders/{id}/cancel` | Cancelar orden y rehabilitar vehículo | WRITE_ROLES |
+| `GET` | `/api/v1/maintenance-orders/codes/{code}` | Buscar orden por código y tenant | READ_ROLES |
+| `GET` | `/api/v1/maintenance-orders/resources/{resourceId}?page=0&size=20` | Historial paginado de un vehículo específico | READ_ROLES |
+| `GET` | `/api/v1/maintenance-orders/entities/{entityId}?page=0&size=20` | Listar órdenes paginadas por entidad | READ_ROLES |
+| `GET` | `/api/v1/maintenance-orders/statuses/{status}?page=0&size=20` | Listar órdenes paginadas por estado | READ_ROLES |
+| `POST` | `/api/v1/maintenance-orders` | Crear orden y pasar vehículo a `UNDER_MAINTENANCE` | WRITE_ROLES |
+| `PUT` | `/api/v1/maintenance-orders/{id}` | Actualizar campos editables de una orden abierta | WRITE_ROLES |
+| `PATCH` | `/api/v1/maintenance-orders/{id}/assign-workshop` | Asignar taller mecánico y presupuesto estimado (`DECIMAL128`) | WRITE_ROLES |
+| `PATCH` | `/api/v1/maintenance-orders/{id}/start-repair` | Pasar orden al estado `IN_WORKSHOP` | WRITE_ROLES |
+| `PATCH` | `/api/v1/maintenance-orders/{id}/quality-control` | Pasar orden al estado `IN_QUALITY_CONTROL` | WRITE_ROLES |
+| `POST` | `/api/v1/maintenance-orders/{id}/technical-discharge` | Emitir alta técnica, finalizar orden y rehabilitar a `AVAILABLE` | WRITE_ROLES |
+| `PATCH` | `/api/v1/maintenance-orders/{id}/cancel` | Cancelar orden y rehabilitar vehículo | WRITE_ROLES |
 
 ---
 

@@ -14,53 +14,52 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderPriority;
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderValidationLimits;
 
 /**
- * Request DTO for updating editable header fields of an active maintenance order.
- * Supports dual naming (English and Spanish) via Jackson aliases.
- * Request DTO for updating editable maintenance order details.
+ * Request DTO for updating editable fields of an active maintenance order.
  */
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "Datos para actualizar una orden de mantenimiento activa")
+@Schema(description = "Payload for updating an active maintenance order")
 public class UpdateMaintenanceOrderRequest {
 
-    @Size(max = 500, message = "El motivo no puede exceder 500 caracteres")
+    @Size(max = OrderValidationLimits.MAX_SHORT_TEXT_LENGTH, message = "El motivo no puede exceder 500 caracteres")
     @JsonProperty("failureReason")
-    @JsonAlias({"motivoFalla", "motivoAveria", "failureReason"})
-    @Schema(description = "Descripción de la avería o requerimiento", example = "Mantenimiento preventivo de frenos y cambio de aceite")
+    @JsonAlias({ "motivoFalla", "motivoAveria", "failureReason" })
+    @Schema(description = "Updated failure description", example = "Preventive brake and oil replacement")
     private String failureReason;
 
     @Min(value = 0, message = "El kilometraje no puede ser negativo")
     @JsonProperty("reportedMileage")
-    @JsonAlias({"kilometrajeReportado", "reportedMileage"})
-    @Schema(description = "Kilometraje registrado al momento de la orden", example = "85500")
+    @JsonAlias({ "kilometrajeReportado", "reportedMileage" })
+    @Schema(description = "Updated odometer reading", example = "85500")
     private Integer reportedMileage;
 
     @JsonProperty("priority")
-    @JsonAlias({"prioridad", "priority"})
-    @Schema(description = "Nivel de urgencia operativa (BAJA, MEDIA, ALTA, CRITICA)", example = "ALTA")
+    @JsonAlias({ "prioridad", "priority" })
+    @Schema(description = "Operational urgency level", example = "HIGH")
     private OrderPriority priority;
 
-    @Size(max = 500, message = "Las observaciones no pueden exceder 500 caracteres")
+    @Size(max = OrderValidationLimits.MAX_SHORT_TEXT_LENGTH, message = "Las observaciones no pueden exceder 500 caracteres")
     @JsonProperty("remarks")
-    @JsonAlias({"observaciones", "remarks"})
-    @Schema(description = "Observaciones adicionales", example = "Prioridad elevada por disposición de jefatura")
+    @JsonAlias({ "observaciones", "remarks" })
+    @Schema(description = "Additional remarks", example = "Priority elevated by headquarters")
     private String remarks;
 
-    @Size(max = 100, message = "El ID del incidente no puede exceder 100 caracteres")
+    @Size(max = OrderValidationLimits.MAX_ID_LENGTH, message = "El ID del incidente no puede exceder 100 caracteres")
     @Pattern(regexp = "^$|^[a-fA-F0-9]{24}$|^[a-zA-Z0-9_-]+$", message = "El ID del incidente contiene caracteres no permitidos")
     @JsonProperty("incidentId")
-    @JsonAlias({"incidenteId", "incidentId"})
-    @Schema(description = "ID del incidente si proviene de un siniestro", example = "7b5f792c7c84938ece21b113")
+    @JsonAlias({ "incidenteId", "incidentId" })
+    @Schema(description = "Associated incident identifier", example = "7b5f792c7c84938ece21b113")
     private String incidentId;
 
     @Valid
     @JsonProperty("workshopDetail")
-    @JsonAlias({"detalleTaller", "workshopDetail"})
-    @Schema(description = "Datos opcionales del taller mecánico si ya fue asignado")
+    @JsonAlias({ "detalleTaller", "workshopDetail" })
+    @Schema(description = "Optional workshop assignment updates")
     private AssignWorkshopRequest workshopDetail;
 
     @JsonIgnore

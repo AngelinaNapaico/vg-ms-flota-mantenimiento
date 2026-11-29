@@ -3,6 +3,7 @@ package pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.in.rest.m
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrder;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.TechnicalDischargeReport;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.WorkshopDetail;
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderUpdateDetails;
 import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.in.rest.dto.request.AssignWorkshopRequest;
 import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.in.rest.dto.request.CreateMaintenanceOrderRequest;
 import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.in.rest.dto.request.TechnicalDischargeRequest;
@@ -12,18 +13,20 @@ import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.in.rest.dt
 import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.in.rest.dto.response.TechnicalDischargeResponse;
 import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.in.rest.dto.response.WorkshopDetailResponse;
 
+import java.time.Instant;
+
 /**
  * REST mapper translating between domain models and API contract DTOs.
  */
 public final class MaintenanceOrderRestMapper {
 
-    private MaintenanceOrderRestMapper() {}
+    private MaintenanceOrderRestMapper() {
+    }
 
     public static MaintenanceOrderResponse toResponse(MaintenanceOrder order) {
         if (order == null) {
             return null;
         }
-
         return MaintenanceOrderResponse.builder()
                 .id(order.getId())
                 .orderCode(order.getOrderCode())
@@ -46,7 +49,6 @@ public final class MaintenanceOrderRestMapper {
         if (order == null) {
             return null;
         }
-
         return MaintenanceOrderDetailResponse.builder()
                 .id(order.getId())
                 .orderCode(order.getOrderCode())
@@ -73,7 +75,6 @@ public final class MaintenanceOrderRestMapper {
         if (detail == null) {
             return null;
         }
-
         return WorkshopDetailResponse.builder()
                 .workshopName(detail.getWorkshopName())
                 .workshopRuc(detail.getWorkshopRuc())
@@ -91,7 +92,6 @@ public final class MaintenanceOrderRestMapper {
         if (report == null) {
             return null;
         }
-
         return TechnicalDischargeResponse.builder()
                 .technicalVerdict(report.getTechnicalVerdict())
                 .testsPerformed(report.getTestsPerformed())
@@ -118,51 +118,65 @@ public final class MaintenanceOrderRestMapper {
                 request.getPriority(),
                 request.getFailureReason(),
                 request.getReportedMileage(),
-                request.getRemarks()
-        );
+                request.getRemarks());
     }
 
-    public static MaintenanceOrder toDomain(UpdateMaintenanceOrderRequest request) {
+    public static OrderUpdateDetails toUpdateDetails(UpdateMaintenanceOrderRequest request) {
         if (request == null) {
             return null;
         }
-        WorkshopDetail workshop = request.getWorkshopDetail() != null ? toDomain(request.getWorkshopDetail()) : null;
-        return MaintenanceOrder.builder()
-                .failureReason(request.getFailureReason())
-                .reportedMileage(request.getReportedMileage())
-                .priority(request.getPriority())
-                .remarks(request.getRemarks())
-                .incidentId(request.getIncidentId())
-                .workshopDetail(workshop)
-                .build();
+        WorkshopDetail workshop = request.getWorkshopDetail() != null
+                ? toPartialWorkshopDomain(request.getWorkshopDetail())
+                : null;
+        return new OrderUpdateDetails(
+                request.getFailureReason(),
+                request.getReportedMileage(),
+                request.getPriority(),
+                request.getRemarks(),
+                request.getIncidentId(),
+                workshop);
     }
 
     public static WorkshopDetail toDomain(AssignWorkshopRequest request) {
         if (request == null) {
             return null;
         }
-        return WorkshopDetail.builder()
-                .workshopName(request.getWorkshopName())
-                .workshopRuc(request.getWorkshopRuc())
-                .mechanicInCharge(request.getMechanicInCharge())
-                .contactPhone(request.getContactPhone())
-                .workshopAddress(request.getWorkshopAddress())
-                .estimatedCost(request.getEstimatedCost())
-                .estimatedDeliveryDate(request.getEstimatedDeliveryDate())
-                .initialDiagnosis(request.getInitialDiagnosis())
-                .build();
+        return WorkshopDetail.create(
+                request.getWorkshopName(),
+                request.getWorkshopRuc(),
+                request.getMechanicInCharge(),
+                request.getContactPhone(),
+                request.getWorkshopAddress(),
+                request.getEstimatedCost(),
+                null,
+                request.getEstimatedDeliveryDate(),
+                request.getInitialDiagnosis());
     }
 
     public static TechnicalDischargeReport toDomain(TechnicalDischargeRequest request) {
         if (request == null) {
             return null;
         }
-        return TechnicalDischargeReport.builder()
-                .technicalVerdict(request.getTechnicalVerdict())
-                .testsPerformed(request.getTestsPerformed())
-                .exitMileage(request.getExitMileage())
-                .dischargeDate(java.time.LocalDateTime.now())
-                .remarks(request.getRemarks())
-                .build();
+        return TechnicalDischargeReport.create(
+                request.getTechnicalVerdict(),
+                request.getTestsPerformed(),
+                request.getExitMileage(),
+                Instant.now(),
+                null,
+                request.getRemarks(),
+                null);
+    }
+
+    private static WorkshopDetail toPartialWorkshopDomain(AssignWorkshopRequest request) {
+        return WorkshopDetail.partialUpdate(
+                request.getWorkshopName(),
+                request.getWorkshopRuc(),
+                request.getMechanicInCharge(),
+                request.getContactPhone(),
+                request.getWorkshopAddress(),
+                request.getEstimatedCost(),
+                null,
+                request.getEstimatedDeliveryDate(),
+                request.getInitialDiagnosis());
     }
 }

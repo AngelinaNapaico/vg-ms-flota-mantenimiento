@@ -14,50 +14,51 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderValidationLimits;
 
 import java.math.BigDecimal;
 
 /**
- * Request DTO for recording technical discharge report and vehicle delivery.
+ * Request DTO for recording the technical discharge report and vehicle return.
  */
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "Datos de aprobación técnica y entrega del vehículo")
+@Schema(description = "Payload for technical conformity and vehicle discharge")
 public class TechnicalDischargeRequest {
 
     @NotBlank(message = "El dictamen técnico de conformidad es obligatorio")
-    @Size(max = 1000, message = "El dictamen técnico no puede exceder 1000 caracteres")
+    @Size(max = OrderValidationLimits.MAX_DESCRIPTION_LENGTH, message = "El dictamen técnico no puede exceder 1000 caracteres")
     @JsonProperty("technicalVerdict")
     @JsonAlias({"dictamenTecnico", "technicalVerdict"})
-    @Schema(description = "Dictamen del perito mecánico o jefe de maestranza", example = "Vehículo probado en ruta; sistema de frenos y motor al 100% operativo")
+    @Schema(description = "Technical inspector verdict", example = "Road-tested; braking and engine systems 100% operational")
     private String technicalVerdict;
 
-    @Size(max = 1000, message = "Las pruebas realizadas no pueden exceder 1000 caracteres")
+    @Size(max = OrderValidationLimits.MAX_DESCRIPTION_LENGTH, message = "Las pruebas realizadas no pueden exceder 1000 caracteres")
     @JsonProperty("testsPerformed")
     @JsonAlias({"pruebasRealizadas", "testsPerformed"})
-    @Schema(description = "Pruebas mecánicas efectuadas antes de la entrega", example = "Prueba de frenado a 60km/h y chequeo de temperatura por 30 minutos")
+    @Schema(description = "Mechanical tests executed prior to delivery", example = "Braking test at 60 km/h and 30-minute thermal check")
     private String testsPerformed;
 
     @NotNull(message = "El kilometraje de salida es obligatorio")
     @PositiveOrZero(message = "El kilometraje de salida debe ser mayor o igual a cero")
     @JsonProperty("exitMileage")
     @JsonAlias({"kilometrajeSalida", "exitMileage"})
-    @Schema(description = "Odómetro con el que la unidad abandona el taller", example = "85415")
+    @Schema(description = "Odometer reading upon leaving workshop", example = "85415")
     private Integer exitMileage;
 
-    @DecimalMin(value = "0.00", inclusive = true, message = "El costo final no puede ser negativo")
-    @DecimalMax(value = "99999999.99", inclusive = true, message = "El costo final no puede exceder 99999999.99")
-    @Digits(integer = 8, fraction = 2, message = "El costo final debe tener hasta 8 dígitos enteros y máximo 2 decimales")
+    @DecimalMin(value = OrderValidationLimits.MIN_COST_TEXT, inclusive = true, message = "El costo final no puede ser negativo")
+    @DecimalMax(value = OrderValidationLimits.MAX_COST_TEXT, inclusive = true, message = "El costo final no puede exceder 99999999.99")
+    @Digits(integer = OrderValidationLimits.MAX_DECIMAL_INTEGER_DIGITS, fraction = OrderValidationLimits.MONETARY_SCALE, message = "El costo final debe tener hasta 8 dígitos enteros y máximo 2 decimales")
     @JsonProperty("finalCost")
     @JsonAlias({"costoFinal", "finalCost"})
-    @Schema(description = "Costo final total facturado por la reparación", example = "920.00")
+    @Schema(description = "Final billed repair cost (PEN)", example = "920.00")
     private BigDecimal finalCost;
 
-    @Size(max = 1000, message = "Las observaciones no pueden exceder 1000 caracteres")
+    @Size(max = OrderValidationLimits.MAX_DESCRIPTION_LENGTH, message = "Las observaciones no pueden exceder 1000 caracteres")
     @JsonProperty("remarks")
     @JsonAlias({"observaciones", "remarks"})
-    @Schema(description = "Observaciones de entrega y garantía", example = "Garantía de 6 meses en repuestos y mano de obra")
+    @Schema(description = "Delivery and warranty remarks", example = "6-month warranty on parts and labor")
     private String remarks;
 }

@@ -8,11 +8,12 @@ import org.springframework.data.mongodb.core.mapping.Field;
 import org.springframework.data.mongodb.core.mapping.FieldType;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 /**
- * Embedded MongoDB document for workshop detail.
- * Stores monetary amounts using exact BSON Decimal128 representation.
+ * Embedded MongoDB document for workshop assignment details.
+ * Monetary fields are stored as BSON Decimal128 and delivery timestamp as UTC
+ * Instant (BSON ISODate).
  */
 @Data
 @Builder
@@ -42,7 +43,7 @@ public class WorkshopDetailDocument {
     private BigDecimal finalCost;
 
     @Field("estimatedDeliveryDate")
-    private LocalDateTime estimatedDeliveryDate;
+    private Instant estimatedDeliveryDate;
 
     @Field("initialDiagnosis")
     private String initialDiagnosis;

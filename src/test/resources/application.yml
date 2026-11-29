@@ -29,3 +29,8 @@ services:
   incidentes:
     url: http://localhost:9003
 
+management:
+  health:
+    mongo:
+      enabled: false
+

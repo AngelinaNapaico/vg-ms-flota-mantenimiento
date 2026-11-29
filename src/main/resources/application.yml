@@ -41,3 +41,9 @@ logging:
   level:
     pe.edu.vallegrande.vgmsfleetmaintenance: INFO
     org.springframework.data.mongodb: INFO
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

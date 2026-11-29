@@ -7,44 +7,43 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 /**
- * Boundary Response DTO for technical discharge reports.
  * REST response DTO for technical discharge report details.
  */
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "Informe técnico de alta operativa y conformidad")
+@Schema(description = "Technical discharge and conformity report")
 public class TechnicalDischargeResponse {
 
     @JsonProperty("technicalVerdict")
-    @Schema(description = "Dictamen del perito mecánico o jefe de maestranza", example = "Vehículo probado en ruta; 100% operativo")
+    @Schema(description = "Inspector technical verdict", example = "Road-tested; 100% operational")
     private String technicalVerdict;
 
     @JsonProperty("testsPerformed")
-    @Schema(description = "Pruebas mecánicas efectuadas antes de la entrega", example = "Prueba de frenado a 60km/h y temperatura")
+    @Schema(description = "Mechanical tests performed", example = "Braking test at 60 km/h and thermal check")
     private String testsPerformed;
 
     @JsonProperty("exitMileage")
-    @Schema(description = "Kilometraje al momento de la salida del taller", example = "85415")
+    @Schema(description = "Exit odometer reading", example = "85415")
     private Integer exitMileage;
 
     @JsonProperty("dischargeDate")
-    @Schema(description = "Fecha y hora de emisión del alta técnica")
-    private LocalDateTime dischargeDate;
+    @Schema(description = "Discharge UTC timestamp (ISO-8601)")
+    private Instant dischargeDate;
 
     @JsonProperty("approvedByDni")
-    @Schema(description = "DNI del responsable de maestranza que aprobó el alta", example = "71234567")
+    @Schema(description = "Approving inspector identity", example = "71234567")
     private String approvedByDni;
 
     @JsonProperty("remarks")
-    @Schema(description = "Observaciones finales de mantenimiento", example = "Próximo mantenimiento programado a los 90,000 km")
+    @Schema(description = "Final maintenance remarks", example = "Next scheduled service at 90,000 km")
     private String remarks;
 
     @JsonProperty("mediaUrl")
-    @Schema(description = "URL de evidencia o acta en Cloudinary", example = "https://res.cloudinary.com/vallegrande/acta.pdf")
+    @Schema(description = "Supporting evidence URL", example = "https://res.cloudinary.com/vallegrande/acta.pdf")
     private String mediaUrl;
 }

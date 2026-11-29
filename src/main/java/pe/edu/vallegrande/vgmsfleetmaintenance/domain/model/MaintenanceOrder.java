@@ -1,34 +1,33 @@
 package pe.edu.vallegrande.vgmsfleetmaintenance.domain.model;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.Getter;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.exception.DomainException;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.MaintenanceType;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderPriority;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderStatus;
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderUpdateDetails;
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderValidationLimits;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 /**
- * Aggregate root representing a fleet maintenance order and its lifecycle.
+ * Aggregate root representing a fleet maintenance order and its operational
+ * lifecycle.
+ * Protects creation invariants and enforces explicit state transitions without
+ * public setters.
  */
-@Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
+@Getter
 public class MaintenanceOrder {
 
     private String id;
     private String orderCode;
-    private String resourceId;
-    private String resourcePlate;
+    private final String resourceId;
+    private final String resourcePlate;
     private String entityId;
     private String reportedByDni;
     private String incidentId;
 
-    private MaintenanceType maintenanceType;
+    private final MaintenanceType maintenanceType;
     private OrderStatus orderStatus;
     private OrderPriority priority;
 
@@ -43,8 +42,51 @@ public class MaintenanceOrder {
     private Boolean active;
     private Long version;
 
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+    private Instant createdAt;
+    private Instant updatedAt;
+
+    private MaintenanceOrder(
+            String id,
+            String orderCode,
+            String resourceId,
+            String resourcePlate,
+            String entityId,
+            String reportedByDni,
+            String incidentId,
+            MaintenanceType maintenanceType,
+            OrderStatus orderStatus,
+            OrderPriority priority,
+            String failureReason,
+            Integer reportedMileage,
+            WorkshopDetail workshopDetail,
+            TechnicalDischargeReport technicalDischargeReport,
+            String remarks,
+            String status,
+            Boolean active,
+            Long version,
+            Instant createdAt,
+            Instant updatedAt) {
+        this.id = id;
+        this.orderCode = orderCode;
+        this.resourceId = resourceId;
+        this.resourcePlate = resourcePlate;
+        this.entityId = entityId;
+        this.reportedByDni = reportedByDni;
+        this.incidentId = incidentId;
+        this.maintenanceType = maintenanceType;
+        this.orderStatus = orderStatus;
+        this.priority = priority;
+        this.failureReason = failureReason;
+        this.reportedMileage = reportedMileage;
+        this.workshopDetail = workshopDetail;
+        this.technicalDischargeReport = technicalDischargeReport;
+        this.remarks = remarks;
+        this.status = status;
+        this.active = active;
+        this.version = version;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+    }
 
     public static MaintenanceOrder create(
             String orderCode,
@@ -59,154 +101,227 @@ public class MaintenanceOrder {
             Integer reportedMileage,
             String remarks) {
         if (resourceId == null || resourceId.trim().isEmpty()) {
-            throw new DomainException("El ID del recurso es obligatorio");
+            throw new DomainException("Resource identifier is mandatory");
         }
         if (failureReason == null || failureReason.trim().isEmpty()) {
-            throw new DomainException("El motivo de avería o requerimiento es obligatorio");
+            throw new DomainException("Failure reason or maintenance requirement is mandatory");
         }
-        return MaintenanceOrder.builder()
-                .orderCode(orderCode)
-                .resourceId(resourceId)
-                .resourcePlate(resourcePlate)
-                .entityId(entityId)
-                .reportedByDni(reportedByDni)
-                .incidentId(incidentId)
-                .maintenanceType(maintenanceType)
-                .priority(priority != null ? priority : OrderPriority.MEDIUM)
-                .orderStatus(OrderStatus.REGISTERED)
-                .failureReason(failureReason)
-                .reportedMileage(reportedMileage)
-                .remarks(remarks)
-                .status("A")
-                .active(true)
-                .createdAt(LocalDateTime.now())
-                .updatedAt(LocalDateTime.now())
-                .build();
+        if (reportedMileage != null && reportedMileage < 0) {
+            throw new DomainException("Reported mileage cannot be negative");
+        }
+        Instant now = Instant.now();
+        return new MaintenanceOrder(
+                null,
+                orderCode,
+                resourceId.trim(),
+                resourcePlate != null ? resourcePlate.trim() : null,
+                entityId != null && !entityId.isBlank() ? entityId.trim() : null,
+                reportedByDni != null && !reportedByDni.isBlank() ? reportedByDni.trim() : null,
+                incidentId,
+                maintenanceType != null ? maintenanceType : MaintenanceType.CORRECTIVE,
+                OrderStatus.REGISTERED,
+                priority != null ? priority : OrderPriority.MEDIUM,
+                failureReason.trim(),
+                reportedMileage,
+                null,
+                null,
+                remarks,
+                OrderValidationLimits.ACTIVE_RECORD_STATUS,
+                Boolean.TRUE,
+                null,
+                now,
+                now);
+    }
+
+    public static MaintenanceOrder rehydrate(
+            String id,
+            String orderCode,
+            String resourceId,
+            String resourcePlate,
+            String entityId,
+            String reportedByDni,
+            String incidentId,
+            MaintenanceType maintenanceType,
+            OrderStatus orderStatus,
+            OrderPriority priority,
+            String failureReason,
+            Integer reportedMileage,
+            WorkshopDetail workshopDetail,
+            TechnicalDischargeReport technicalDischargeReport,
+            String remarks,
+            String status,
+            Boolean active,
+            Long version,
+            Instant createdAt,
+            Instant updatedAt) {
+        return new MaintenanceOrder(
+                id,
+                orderCode,
+                resourceId,
+                resourcePlate,
+                entityId,
+                reportedByDni,
+                incidentId,
+                maintenanceType,
+                orderStatus,
+                priority,
+                failureReason,
+                reportedMileage,
+                workshopDetail,
+                technicalDischargeReport,
+                remarks,
+                status,
+                active,
+                version,
+                createdAt,
+                updatedAt);
+    }
+
+    public void initializeRegistration(String assignedOrderCode, String effectiveEntityId, String reporterActor) {
+        if (assignedOrderCode == null || assignedOrderCode.isBlank()) {
+            throw new DomainException("Generated order code is mandatory");
+        }
+        if (effectiveEntityId == null || effectiveEntityId.isBlank()) {
+            throw new DomainException("Owning entity identifier is mandatory");
+        }
+        if (reporterActor == null || reporterActor.isBlank()) {
+            throw new DomainException("Authenticated reporter identity is mandatory");
+        }
+        Instant now = Instant.now();
+        this.orderCode = assignedOrderCode.trim();
+        this.entityId = effectiveEntityId.trim();
+        this.reportedByDni = reporterActor.trim();
+        this.orderStatus = OrderStatus.REGISTERED;
+        this.status = OrderValidationLimits.ACTIVE_RECORD_STATUS;
+        this.active = Boolean.TRUE;
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    public void assignTenantScope(String effectiveEntityId, String reporterActor) {
+        this.entityId = effectiveEntityId != null && !effectiveEntityId.isBlank() ? effectiveEntityId.trim()
+                : this.entityId;
+        this.reportedByDni = reporterActor != null && !reporterActor.isBlank() ? reporterActor.trim()
+                : this.reportedByDni;
     }
 
     public void assignWorkshop(WorkshopDetail detail) {
-        if (this.orderStatus == OrderStatus.COMPLETED || this.orderStatus == OrderStatus.CANCELLED) {
-            throw new DomainException("No es posible asignar taller a una orden de mantenimiento cerrada");
+        if (detail == null || detail.getWorkshopName() == null || detail.getWorkshopName().isBlank()) {
+            throw new DomainException("Workshop details with a valid workshop name are required");
         }
-        if (detail != null) {
-            detail.normalizeMonetaryAmounts();
+        if (isTerminalStatus()) {
+            throw new DomainException("Cannot assign a workshop to a closed maintenance order");
         }
         this.workshopDetail = detail;
         this.orderStatus = OrderStatus.IN_DIAGNOSIS;
-        this.updatedAt = LocalDateTime.now();
+        this.updatedAt = Instant.now();
     }
 
     public void startRepair() {
         if (this.workshopDetail == null) {
-            throw new DomainException("No se puede iniciar reparacion sin haber asignado un taller mecanico");
+            throw new DomainException("Cannot start repair before assigning a mechanical workshop");
         }
         if (this.orderStatus != OrderStatus.IN_DIAGNOSIS) {
-            throw new DomainException(
-                    "Solo se puede iniciar la reparacion cuando la orden se encuentra en diagnostico");
+            throw new DomainException("Repair can only start when the maintenance order is in diagnosis");
         }
         this.orderStatus = OrderStatus.IN_WORKSHOP;
-        this.updatedAt = LocalDateTime.now();
+        this.updatedAt = Instant.now();
     }
 
     public void passToQualityControl() {
         if (this.orderStatus != OrderStatus.IN_WORKSHOP) {
-            throw new DomainException(
-                    "Solo se puede pasar a control de calidad una orden que se encuentra en reparacion");
+            throw new DomainException("Only orders currently in workshop repair can transition to quality control");
         }
         this.orderStatus = OrderStatus.IN_QUALITY_CONTROL;
-        this.updatedAt = LocalDateTime.now();
+        this.updatedAt = Instant.now();
     }
 
     public void issueTechnicalDischarge(TechnicalDischargeReport report) {
-        if (this.orderStatus == OrderStatus.COMPLETED || this.orderStatus == OrderStatus.CANCELLED) {
-            throw new DomainException("La orden de mantenimiento ya se encuentra cerrada");
+        issueTechnicalDischarge(report, null);
+    }
+
+    public void issueTechnicalDischarge(TechnicalDischargeReport report, String approverActor) {
+        if (report == null) {
+            throw new DomainException("Technical discharge report is required to complete a maintenance order");
         }
-        this.technicalDischargeReport = report;
+        if (isTerminalStatus()) {
+            throw new DomainException("Maintenance order is already closed");
+        }
+        this.technicalDischargeReport = approverActor != null ? report.withApprovedBy(approverActor) : report;
         this.orderStatus = OrderStatus.COMPLETED;
-        this.active = false;
-        this.updatedAt = LocalDateTime.now();
+        this.active = Boolean.FALSE;
+        this.updatedAt = Instant.now();
     }
 
     public void cancel(String reason) {
+        if (reason == null || reason.trim().isEmpty()) {
+            throw new DomainException("Cancellation reason is mandatory");
+        }
         if (this.orderStatus == OrderStatus.COMPLETED) {
-            throw new DomainException("No se puede cancelar una orden de mantenimiento que ya fue completada");
+            throw new DomainException("Cannot cancel a maintenance order that has already been completed");
         }
         this.orderStatus = OrderStatus.CANCELLED;
-        this.status = "I";
-        this.active = false;
-        this.remarks = (this.remarks != null ? this.remarks + " | " : "") + "Cancelada: " + reason;
-        this.updatedAt = LocalDateTime.now();
+        this.status = OrderValidationLimits.INACTIVE_RECORD_STATUS;
+        this.active = Boolean.FALSE;
+        this.remarks = (this.remarks != null ? this.remarks + " | " : "") + "Cancelled: " + reason.trim();
+        this.updatedAt = Instant.now();
     }
 
-    public void updateDetails(String failureReason, Integer reportedMileage, OrderPriority priority, String remarks,
-            String incidentId) {
-        updateDetails(failureReason, reportedMileage, priority, remarks, incidentId, null);
-    }
-
-    public void updateDetails(String failureReason, Integer reportedMileage, OrderPriority priority, String remarks,
-            String incidentId, WorkshopDetail workshopDetail) {
-        if (this.orderStatus == OrderStatus.COMPLETED || this.orderStatus == OrderStatus.CANCELLED) {
-            throw new DomainException("No se pueden modificar datos de una orden de mantenimiento cerrada");
+    public void updateDetails(OrderUpdateDetails details) {
+        if (details == null) {
+            throw new DomainException("Update details are required");
+        }
+        if (isTerminalStatus()) {
+            throw new DomainException("Cannot modify a closed maintenance order");
         }
 
-        // Si la orden aún está en etapa de registro (REGISTERED), se permite actualizar
-        // los datos de ingreso
+        // Intake fields remain editable only prior to workshop diagnosis so historical
+        // intake records stay immutable.
         if (this.orderStatus == OrderStatus.REGISTERED) {
-            if (failureReason != null && !failureReason.trim().isEmpty()) {
-                this.failureReason = failureReason;
-            }
-            if (reportedMileage != null) {
-                this.reportedMileage = reportedMileage;
-            }
-            if (priority != null) {
-                this.priority = priority;
-            }
-            if (incidentId != null) {
-                this.incidentId = incidentId;
-            }
+            applyRegisteredStageUpdates(details);
         }
 
-        if (remarks != null) {
-            this.remarks = remarks;
+        if (details.remarks() != null) {
+            this.remarks = details.remarks();
         }
 
-        // En etapas de taller/diagnóstico o posteriores, se actualizan los datos de
-        // taller
-        if (workshopDetail != null) {
-            workshopDetail.normalizeMonetaryAmounts();
-            if (this.workshopDetail == null) {
-                this.workshopDetail = workshopDetail;
-            } else {
-                if (workshopDetail.getWorkshopName() != null && !workshopDetail.getWorkshopName().trim().isEmpty()) {
-                    this.workshopDetail.setWorkshopName(workshopDetail.getWorkshopName());
-                }
-                if (workshopDetail.getWorkshopRuc() != null) {
-                    this.workshopDetail.setWorkshopRuc(workshopDetail.getWorkshopRuc());
-                }
-                if (workshopDetail.getMechanicInCharge() != null) {
-                    this.workshopDetail.setMechanicInCharge(workshopDetail.getMechanicInCharge());
-                }
-                if (workshopDetail.getContactPhone() != null) {
-                    this.workshopDetail.setContactPhone(workshopDetail.getContactPhone());
-                }
-                if (workshopDetail.getWorkshopAddress() != null) {
-                    this.workshopDetail.setWorkshopAddress(workshopDetail.getWorkshopAddress());
-                }
-                if (workshopDetail.getEstimatedCost() != null) {
-                    this.workshopDetail.setEstimatedCost(workshopDetail.getEstimatedCost());
-                }
-                if (workshopDetail.getFinalCost() != null) {
-                    this.workshopDetail.setFinalCost(workshopDetail.getFinalCost());
-                }
-                if (workshopDetail.getEstimatedDeliveryDate() != null) {
-                    this.workshopDetail.setEstimatedDeliveryDate(workshopDetail.getEstimatedDeliveryDate());
-                }
-                if (workshopDetail.getInitialDiagnosis() != null) {
-                    this.workshopDetail.setInitialDiagnosis(workshopDetail.getInitialDiagnosis());
-                }
+        if (details.workshopDetail() != null) {
+            applyWorkshopUpdates(details.workshopDetail());
+        }
+
+        this.updatedAt = Instant.now();
+    }
+
+    private void applyRegisteredStageUpdates(OrderUpdateDetails details) {
+        if (details.failureReason() != null && !details.failureReason().trim().isEmpty()) {
+            this.failureReason = details.failureReason().trim();
+        }
+        if (details.reportedMileage() != null) {
+            if (details.reportedMileage() < 0) {
+                throw new DomainException("Reported mileage cannot be negative");
             }
+            this.reportedMileage = details.reportedMileage();
         }
+        if (details.priority() != null) {
+            this.priority = details.priority();
+        }
+        if (details.incidentId() != null) {
+            this.incidentId = details.incidentId();
+        }
+    }
 
-        this.updatedAt = LocalDateTime.now();
+    private void applyWorkshopUpdates(WorkshopDetail updates) {
+        if (this.workshopDetail == null) {
+            if (updates.getWorkshopName() == null || updates.getWorkshopName().isBlank()) {
+                throw new DomainException("Workshop name is required when initializing workshop details");
+            }
+            this.workshopDetail = updates;
+            return;
+        }
+        this.workshopDetail.applyUpdatesFrom(updates);
+    }
+
+    private boolean isTerminalStatus() {
+        return this.orderStatus == OrderStatus.COMPLETED || this.orderStatus == OrderStatus.CANCELLED;
     }
 }

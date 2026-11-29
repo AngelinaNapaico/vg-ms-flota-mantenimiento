@@ -6,11 +6,11 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.mongodb.core.mapping.Field;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 /**
- * Embedded MongoDB document for technical discharge report.
- * Conforms to DatabaseStorage standard: English camelCase BSON fields and isolated persistence models.
+ * Embedded MongoDB document for technical discharge reports.
+ * Persists dischargeDate as a UTC Instant (BSON ISODate).
  */
 @Data
 @Builder
@@ -28,7 +28,7 @@ public class TechnicalDischargeReportDocument {
     private Integer exitMileage;
 
     @Field("dischargeDate")
-    private LocalDateTime dischargeDate;
+    private Instant dischargeDate;
 
     @Field("approvedByDni")
     private String approvedByDni;

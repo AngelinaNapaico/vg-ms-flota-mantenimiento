@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -18,12 +19,14 @@ import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.out.ResourceClientPor
 import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.out.persistence.mongodb.repository.AuditLogRepository;
 import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.out.persistence.mongodb.repository.MaintenanceOrderRepository;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
@@ -110,7 +113,22 @@ class SecurityIntegrationTest {
 
     @BeforeEach
     void setupRepositoryDefaults() {
-        when(repository.findByEntityId(anyString())).thenReturn(Flux.empty());
+        when(repository.findByEntityId(anyString(), any(Pageable.class))).thenReturn(Flux.empty());
+        when(repository.countByEntityId(anyString())).thenReturn(Mono.just(0L));
+        when(repository.findByEntityIdAndReportedByDni(anyString(), anyString(), any(Pageable.class)))
+                .thenReturn(Flux.empty());
+        when(repository.countByEntityIdAndReportedByDni(anyString(), anyString())).thenReturn(Mono.just(0L));
+    }
+
+    @Test
+    @DisplayName("Should allow public GET /actuator/health without authentication")
+    void shouldAllowPublicActuatorHealthCheck() {
+        webTestClient.get()
+                .uri("/actuator/health")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.status").isEqualTo("UP");
     }
 
     @Test

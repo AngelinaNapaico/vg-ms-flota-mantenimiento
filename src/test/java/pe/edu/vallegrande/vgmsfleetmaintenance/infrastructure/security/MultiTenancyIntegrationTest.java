@@ -7,8 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.reactive.server.WebTestClient;
@@ -19,7 +19,7 @@ import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.out.persis
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -30,11 +30,11 @@ import static org.springframework.security.test.web.reactive.server.SecurityMock
 
 /**
  * Multi-Tenancy Integration Tests.
- * Verifies tenant data isolation between distinct entities and ownership constraints.
+ * Verifies tenant isolation, user-to-order ownership, and uniform ApiResponse/PageResponse contracts.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureWebTestClient
-@DisplayName("MultiTenancyIntegrationTest - Cross-Tenant Isolation")
+@DisplayName("MultiTenancyIntegrationTest - Cross-Tenant Isolation & Ownership")
 class MultiTenancyIntegrationTest {
 
     @Autowired
@@ -75,8 +75,8 @@ class MultiTenancyIntegrationTest {
                 .failureReason("Brake inspection")
                 .status("A")
                 .active(true)
-                .createdAt(LocalDateTime.now())
-                .updatedAt(LocalDateTime.now())
+                .createdAt(Instant.now())
+                .updatedAt(Instant.now())
                 .build();
 
         docAOtherUser = MaintenanceOrderDocument.builder()
@@ -90,8 +90,8 @@ class MultiTenancyIntegrationTest {
                 .failureReason("Battery replacement")
                 .status("A")
                 .active(true)
-                .createdAt(LocalDateTime.now())
-                .updatedAt(LocalDateTime.now())
+                .createdAt(Instant.now())
+                .updatedAt(Instant.now())
                 .build();
 
         docB = MaintenanceOrderDocument.builder()
@@ -105,8 +105,8 @@ class MultiTenancyIntegrationTest {
                 .failureReason("Oil change")
                 .status("A")
                 .active(true)
-                .createdAt(LocalDateTime.now())
-                .updatedAt(LocalDateTime.now())
+                .createdAt(Instant.now())
+                .updatedAt(Instant.now())
                 .build();
 
         when(repository.findById(eq(ORDER_A_ID))).thenReturn(Mono.just(docA));
@@ -115,14 +115,24 @@ class MultiTenancyIntegrationTest {
         when(repository.findByIdAndEntityId(eq(ORDER_A_ID), eq(ENTITY_A))).thenReturn(Mono.just(docA));
         when(repository.findByIdAndEntityId(eq(ORDER_A_OTHER_USER_ID), eq(ENTITY_A))).thenReturn(Mono.just(docAOtherUser));
         when(repository.findByIdAndEntityId(eq(ORDER_B_ID), eq(ENTITY_A))).thenReturn(Mono.empty());
-        when(repository.findByEntityId(eq(ENTITY_A))).thenReturn(Flux.just(docA, docAOtherUser));
-        when(repository.findByEntityId(eq(ENTITY_B))).thenReturn(Flux.just(docB));
-        when(repository.findAll()).thenReturn(Flux.just(docA, docB));
+
+        when(repository.findByEntityId(eq(ENTITY_A), any(Pageable.class))).thenReturn(Flux.just(docA, docAOtherUser));
+        when(repository.countByEntityId(eq(ENTITY_A))).thenReturn(Mono.just(2L));
+        when(repository.findByEntityId(eq(ENTITY_B), any(Pageable.class))).thenReturn(Flux.just(docB));
+        when(repository.countByEntityId(eq(ENTITY_B))).thenReturn(Mono.just(1L));
+
+        when(repository.findByEntityIdAndReportedByDni(eq(ENTITY_A), eq("operator-a"), any(Pageable.class)))
+                .thenReturn(Flux.just(docA));
+        when(repository.countByEntityIdAndReportedByDni(eq(ENTITY_A), eq("operator-a")))
+                .thenReturn(Mono.just(1L));
+
+        when(repository.findAllBy(any(Pageable.class))).thenReturn(Flux.just(docA, docB));
+        when(repository.count()).thenReturn(Mono.just(2L));
         when(auditLogRepository.save(any())).thenAnswer(inv -> Mono.just(inv.getArgument(0)));
     }
 
     @Test
-    @DisplayName("Should allow operator of entity A to read order belonging to entity A")
+    @DisplayName("Should allow operator of entity A to read own order under uniform ApiResponse envelope")
     void shouldAllowOperatorToReadOwnEntityOrder() {
         webTestClient.mutateWith(mockJwt()
                         .authorities(new SimpleGrantedAuthority("ROLE_OPERADOR_ENTIDAD"))
@@ -136,8 +146,9 @@ class MultiTenancyIntegrationTest {
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody()
-                .jsonPath("$.orderCode").isEqualTo("ORD-2026-AAAAAA")
-                .jsonPath("$.entityId").isEqualTo(ENTITY_A);
+                .jsonPath("$.success").isEqualTo(true)
+                .jsonPath("$.data.orderCode").isEqualTo("ORD-2026-AAAAAA")
+                .jsonPath("$.data.entityId").isEqualTo(ENTITY_A);
     }
 
     @Test
@@ -155,8 +166,8 @@ class MultiTenancyIntegrationTest {
                 .exchange()
                 .expectStatus().isNotFound()
                 .expectBody()
-                .jsonPath("$.orderCode").doesNotExist()
-                .jsonPath("$.resourceId").doesNotExist();
+                .jsonPath("$.success").isEqualTo(false)
+                .jsonPath("$.data").doesNotExist();
     }
 
     @Test
@@ -187,7 +198,8 @@ class MultiTenancyIntegrationTest {
                 .exchange()
                 .expectStatus().isNotFound()
                 .expectBody()
-                .jsonPath("$.failureReason").doesNotExist();
+                .jsonPath("$.success").isEqualTo(false)
+                .jsonPath("$.data").doesNotExist();
 
         assertEquals(originalReason, docB.getFailureReason());
         assertEquals(originalEntity, docB.getEntityId());
@@ -213,7 +225,7 @@ class MultiTenancyIntegrationTest {
                 .exchange()
                 .expectStatus().isNotFound()
                 .expectBody()
-                .jsonPath("$.orderCode").doesNotExist();
+                .jsonPath("$.success").isEqualTo(false);
 
         assertEquals(originalReason, docB.getFailureReason());
         assertEquals(ENTITY_B, docB.getEntityId());
@@ -246,7 +258,7 @@ class MultiTenancyIntegrationTest {
     }
 
     @Test
-    @DisplayName("Should return only own tenant orders on list and empty list on foreign entity query")
+    @DisplayName("Should return bounded PageResponse scoped to caller on list and empty page on foreign entity query")
     void shouldIsolateListAndEntityQueriesByTenant() {
         WebTestClient operatorAClient = webTestClient.mutateWith(mockJwt()
                 .authorities(new SimpleGrantedAuthority("ROLE_OPERADOR_ENTIDAD"))
@@ -257,24 +269,25 @@ class MultiTenancyIntegrationTest {
                         .claim("roles", List.of("OPERADOR_ENTIDAD"))));
 
         operatorAClient.get()
-                .uri("/api/v1/maintenance-orders")
+                .uri("/api/v1/maintenance-orders?page=0&size=20")
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody()
-                .jsonPath("$.length()").isEqualTo(1)
-                .jsonPath("$[0].orderCode").isEqualTo("ORD-2026-AAAAAA")
-                .jsonPath("$[0].entityId").isEqualTo(ENTITY_A);
+                .jsonPath("$.success").isEqualTo(true)
+                .jsonPath("$.data.content.length()").isEqualTo(1)
+                .jsonPath("$.data.content[0].orderCode").isEqualTo("ORD-2026-AAAAAA")
+                .jsonPath("$.data.content[0].entityId").isEqualTo(ENTITY_A);
 
         operatorAClient.get()
-                .uri("/api/v1/maintenance-orders/entity/" + ENTITY_B)
+                .uri("/api/v1/maintenance-orders/entities/" + ENTITY_B)
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody()
-                .jsonPath("$.length()").isEqualTo(0);
+                .jsonPath("$.data.content.length()").isEqualTo(0);
     }
 
     @Test
-    @DisplayName("Should allow super admin to list orders across all tenants")
+    @DisplayName("Should allow super admin to list paginated orders across all tenants")
     void shouldAllowSuperAdminToListAllTenants() {
         webTestClient.mutateWith(mockJwt()
                         .authorities(new SimpleGrantedAuthority("ROLE_SUPER_ADMIN"))
@@ -283,11 +296,11 @@ class MultiTenancyIntegrationTest {
                                 .claim("preferred_username", "super-admin")
                                 .claim("roles", List.of("SUPER_ADMIN"))))
                 .get()
-                .uri("/api/v1/maintenance-orders")
+                .uri("/api/v1/maintenance-orders?page=0&size=20")
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody()
-                .jsonPath("$.length()").isEqualTo(2);
+                .jsonPath("$.data.content.length()").isEqualTo(2);
     }
 
     @Test
@@ -326,13 +339,13 @@ class MultiTenancyIntegrationTest {
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody()
-                .jsonPath("$.length()").isEqualTo(2);
+                .jsonPath("$.data.content.length()").isEqualTo(2);
 
         entityAdminAClient.get()
                 .uri("/api/v1/maintenance-orders/" + ORDER_A_OTHER_USER_ID)
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody()
-                .jsonPath("$.orderCode").isEqualTo("ORD-2026-AAACCC");
+                .jsonPath("$.data.orderCode").isEqualTo("ORD-2026-AAACCC");
     }
 }

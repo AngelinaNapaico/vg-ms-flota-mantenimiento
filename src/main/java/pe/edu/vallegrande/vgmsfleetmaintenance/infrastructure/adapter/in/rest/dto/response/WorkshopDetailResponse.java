@@ -8,52 +8,51 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 /**
- * Boundary Response DTO for workshop assignments.
  * REST response DTO for workshop assignment details.
  */
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "Detalle del taller mecánico asignado")
+@Schema(description = "Assigned mechanical workshop details")
 public class WorkshopDetailResponse {
 
     @JsonProperty("workshopName")
-    @Schema(description = "Nombre o razón social del taller", example = "Taller Central Cañete")
+    @Schema(description = "Workshop commercial name", example = "Taller Central Canete")
     private String workshopName;
 
     @JsonProperty("workshopRuc")
-    @Schema(description = "RUC del taller mecánico", example = "20601234567")
+    @Schema(description = "Workshop tax ID", example = "20601234567")
     private String workshopRuc;
 
     @JsonProperty("mechanicInCharge")
-    @Schema(description = "Nombre del técnico o mecánico jefe", example = "Ing. Roberto Gálvez")
+    @Schema(description = "Lead mechanic in charge", example = "Ing. Roberto Galvez")
     private String mechanicInCharge;
 
     @JsonProperty("contactPhone")
-    @Schema(description = "Teléfono de contacto", example = "987654321")
+    @Schema(description = "Contact phone", example = "987654321")
     private String contactPhone;
 
     @JsonProperty("workshopAddress")
-    @Schema(description = "Dirección física del taller", example = "Av. 28 de Julio 450")
+    @Schema(description = "Workshop physical address", example = "Av. 28 de Julio 450")
     private String workshopAddress;
 
     @JsonProperty("estimatedCost")
-    @Schema(description = "Presupuesto cotizado inicial", example = "1500.00")
+    @Schema(description = "Initial quoted cost", example = "1500.00")
     private BigDecimal estimatedCost;
 
     @JsonProperty("finalCost")
-    @Schema(description = "Costo final facturado", example = "1450.00")
+    @Schema(description = "Final billed cost", example = "1450.00")
     private BigDecimal finalCost;
 
     @JsonProperty("estimatedDeliveryDate")
-    @Schema(description = "Fecha estimada de entrega")
-    private LocalDateTime estimatedDeliveryDate;
+    @Schema(description = "Estimated delivery UTC timestamp (ISO-8601)")
+    private Instant estimatedDeliveryDate;
 
     @JsonProperty("initialDiagnosis")
-    @Schema(description = "Diagnóstico preliminar o trabajos requeridos", example = "Cambio de pastillas y discos")
+    @Schema(description = "Preliminary diagnosis", example = "Brake pad and rotor replacement")
     private String initialDiagnosis;
 }

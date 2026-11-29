@@ -1,107 +1,57 @@
 package pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.out.persistence.mongodb.mapper;
 
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.exception.DomainException;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrder;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.TechnicalDischargeReport;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.WorkshopDetail;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.MaintenanceType;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderPriority;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderStatus;
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderValidationLimits;
 import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.out.persistence.mongodb.document.MaintenanceOrderDocument;
 import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.out.persistence.mongodb.document.TechnicalDischargeReportDocument;
 import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.out.persistence.mongodb.document.WorkshopDetailDocument;
 
 /**
- * Bidirectional mapper between Domain Model and Persistence Document for MongoDB.
- * Translates between domain entity representations and database document models.
+ * Bidirectional mapper between pure domain models and MongoDB persistence
+ * documents.
  */
 public final class MaintenanceOrderDocumentMapper {
 
-    private MaintenanceOrderDocumentMapper() {}
+    private MaintenanceOrderDocumentMapper() {
+    }
 
     public static MaintenanceOrder toDomain(MaintenanceOrderDocument document) {
         if (document == null) {
             return null;
         }
-
-        MaintenanceType type = null;
-        if (document.getMaintenanceType() != null) {
-            String t = document.getMaintenanceType();
-            switch (t) {
-                case "PREVENTIVE", "PREVENTIVO" -> type = MaintenanceType.PREVENTIVE;
-                case "CORRECTIVE", "CORRECTIVO" -> type = MaintenanceType.CORRECTIVE;
-                case "CORRECTIVE_ACCIDENT", "CORRECTIVO_ACCIDENTE" -> type = MaintenanceType.CORRECTIVE_ACCIDENT;
-                case "REGULATORY_INSPECTION", "STATUTORY_INSPECTION", "INSPECCION_REGLAMENTARIA" -> type = MaintenanceType.STATUTORY_INSPECTION;
-                default -> {
-                    try {
-                        type = MaintenanceType.valueOf(t);
-                    } catch (IllegalArgumentException ignored) {}
-                }
-            }
-        }
-
-        OrderStatus status = null;
-        if (document.getOrderStatus() != null) {
-            String s = document.getOrderStatus();
-            switch (s) {
-                case "REGISTERED", "REGISTRADA" -> status = OrderStatus.REGISTERED;
-                case "IN_DIAGNOSIS", "EN_DIAGNOSTICO" -> status = OrderStatus.IN_DIAGNOSIS;
-                case "IN_WORKSHOP", "IN_REPAIR", "EN_TALLER" -> status = OrderStatus.IN_WORKSHOP;
-                case "QUALITY_CONTROL", "IN_QUALITY_CONTROL", "EN_CONTROL_CALIDAD" -> status = OrderStatus.IN_QUALITY_CONTROL;
-                case "COMPLETED", "FINALIZADA" -> status = OrderStatus.COMPLETED;
-                case "CANCELLED", "CANCELADA" -> status = OrderStatus.CANCELLED;
-                default -> {
-                    try {
-                        status = OrderStatus.valueOf(s);
-                    } catch (IllegalArgumentException ignored) {}
-                }
-            }
-        }
-
-        OrderPriority priority = null;
-        if (document.getPriority() != null) {
-            String p = document.getPriority();
-            switch (p) {
-                case "LOW", "BAJA" -> priority = OrderPriority.LOW;
-                case "MEDIUM", "MEDIA" -> priority = OrderPriority.MEDIUM;
-                case "HIGH", "ALTA" -> priority = OrderPriority.HIGH;
-                case "CRITICAL", "CRITICA" -> priority = OrderPriority.CRITICAL;
-                default -> {
-                    try {
-                        priority = OrderPriority.valueOf(p);
-                    } catch (IllegalArgumentException ignored) {}
-                }
-            }
-        }
-
-        return MaintenanceOrder.builder()
-                .id(document.getId())
-                .orderCode(document.getOrderCode())
-                .resourceId(document.getResourceId())
-                .resourcePlate(document.getResourcePlate())
-                .entityId(document.getEntityId())
-                .reportedByDni(document.getReportedByDni())
-                .incidentId(document.getIncidentId())
-                .maintenanceType(type)
-                .orderStatus(status)
-                .priority(priority)
-                .failureReason(document.getFailureReason())
-                .reportedMileage(document.getReportedMileage())
-                .workshopDetail(toDomain(document.getWorkshopDetail()))
-                .technicalDischargeReport(toDomain(document.getTechnicalDischargeReport()))
-                .remarks(document.getRemarks())
-                .status(document.getStatus())
-                .active(document.getActive())
-                .version(document.getVersion())
-                .createdAt(document.getCreatedAt())
-                .updatedAt(document.getUpdatedAt())
-                .build();
+        return MaintenanceOrder.rehydrate(
+                document.getId(),
+                document.getOrderCode(),
+                document.getResourceId(),
+                document.getResourcePlate(),
+                document.getEntityId(),
+                document.getReportedByDni(),
+                document.getIncidentId(),
+                parseMaintenanceType(document.getMaintenanceType()),
+                parseOrderStatus(document.getOrderStatus()),
+                parseOrderPriority(document.getPriority()),
+                document.getFailureReason(),
+                document.getReportedMileage(),
+                toDomain(document.getWorkshopDetail()),
+                toDomain(document.getTechnicalDischargeReport()),
+                document.getRemarks(),
+                document.getStatus(),
+                document.getActive(),
+                document.getVersion(),
+                document.getCreatedAt(),
+                document.getUpdatedAt());
     }
 
     public static MaintenanceOrderDocument toDocument(MaintenanceOrder order) {
         if (order == null) {
             return null;
         }
-
         return MaintenanceOrderDocument.builder()
                 .id(order.getId())
                 .orderCode(order.getOrderCode())
@@ -126,38 +76,26 @@ public final class MaintenanceOrderDocumentMapper {
                 .build();
     }
 
-    private static Boolean resolveActiveFlag(MaintenanceOrder order) {
-        if (order.getOrderStatus() == OrderStatus.COMPLETED
-                || order.getOrderStatus() == OrderStatus.CANCELLED
-                || "I".equalsIgnoreCase(order.getStatus())) {
-            return Boolean.FALSE;
-        }
-        return order.getActive() != null ? order.getActive() : Boolean.TRUE;
-    }
-
     public static WorkshopDetail toDomain(WorkshopDetailDocument document) {
         if (document == null) {
             return null;
         }
-
-        return WorkshopDetail.builder()
-                .workshopName(document.getWorkshopName())
-                .workshopRuc(document.getWorkshopRuc())
-                .mechanicInCharge(document.getMechanicInCharge())
-                .contactPhone(document.getContactPhone())
-                .workshopAddress(document.getWorkshopAddress())
-                .estimatedCost(document.getEstimatedCost())
-                .finalCost(document.getFinalCost())
-                .estimatedDeliveryDate(document.getEstimatedDeliveryDate())
-                .initialDiagnosis(document.getInitialDiagnosis())
-                .build();
+        return WorkshopDetail.rehydrate(
+                document.getWorkshopName(),
+                document.getWorkshopRuc(),
+                document.getMechanicInCharge(),
+                document.getContactPhone(),
+                document.getWorkshopAddress(),
+                document.getEstimatedCost(),
+                document.getFinalCost(),
+                document.getEstimatedDeliveryDate(),
+                document.getInitialDiagnosis());
     }
 
     public static WorkshopDetailDocument toDocument(WorkshopDetail domain) {
         if (domain == null) {
             return null;
         }
-
         return WorkshopDetailDocument.builder()
                 .workshopName(domain.getWorkshopName())
                 .workshopRuc(domain.getWorkshopRuc())
@@ -175,23 +113,20 @@ public final class MaintenanceOrderDocumentMapper {
         if (document == null) {
             return null;
         }
-
-        return TechnicalDischargeReport.builder()
-                .technicalVerdict(document.getTechnicalVerdict())
-                .testsPerformed(document.getTestsPerformed())
-                .exitMileage(document.getExitMileage())
-                .dischargeDate(document.getDischargeDate())
-                .approvedByDni(document.getApprovedByDni())
-                .remarks(document.getRemarks())
-                .mediaUrl(document.getMediaUrl())
-                .build();
+        return TechnicalDischargeReport.rehydrate(
+                document.getTechnicalVerdict(),
+                document.getTestsPerformed(),
+                document.getExitMileage(),
+                document.getDischargeDate(),
+                document.getApprovedByDni(),
+                document.getRemarks(),
+                document.getMediaUrl());
     }
 
     public static TechnicalDischargeReportDocument toDocument(TechnicalDischargeReport domain) {
         if (domain == null) {
             return null;
         }
-
         return TechnicalDischargeReportDocument.builder()
                 .technicalVerdict(domain.getTechnicalVerdict())
                 .testsPerformed(domain.getTestsPerformed())
@@ -201,5 +136,56 @@ public final class MaintenanceOrderDocumentMapper {
                 .remarks(domain.getRemarks())
                 .mediaUrl(domain.getMediaUrl())
                 .build();
+    }
+
+    private static Boolean resolveActiveFlag(MaintenanceOrder order) {
+        if (order.getOrderStatus() == OrderStatus.COMPLETED
+                || order.getOrderStatus() == OrderStatus.CANCELLED
+                || OrderValidationLimits.INACTIVE_RECORD_STATUS.equalsIgnoreCase(order.getStatus())) {
+            return Boolean.FALSE;
+        }
+        return order.getActive() != null ? order.getActive() : Boolean.TRUE;
+    }
+
+    private static MaintenanceType parseMaintenanceType(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        return switch (raw) {
+            case "PREVENTIVE", "PREVENTIVO" -> MaintenanceType.PREVENTIVE;
+            case "CORRECTIVE", "CORRECTIVO" -> MaintenanceType.CORRECTIVE;
+            case "CORRECTIVE_ACCIDENT", "CORRECTIVO_ACCIDENTE" -> MaintenanceType.CORRECTIVE_ACCIDENT;
+            case "REGULATORY_INSPECTION", "STATUTORY_INSPECTION", "INSPECCION_REGLAMENTARIA" ->
+                MaintenanceType.STATUTORY_INSPECTION;
+            default -> throw new DomainException("Unsupported persisted maintenance type: " + raw);
+        };
+    }
+
+    private static OrderStatus parseOrderStatus(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        return switch (raw) {
+            case "REGISTERED", "REGISTRADA" -> OrderStatus.REGISTERED;
+            case "IN_DIAGNOSIS", "EN_DIAGNOSTICO" -> OrderStatus.IN_DIAGNOSIS;
+            case "IN_WORKSHOP", "IN_REPAIR", "EN_TALLER" -> OrderStatus.IN_WORKSHOP;
+            case "QUALITY_CONTROL", "IN_QUALITY_CONTROL", "EN_CONTROL_CALIDAD" -> OrderStatus.IN_QUALITY_CONTROL;
+            case "COMPLETED", "FINALIZADA" -> OrderStatus.COMPLETED;
+            case "CANCELLED", "CANCELADA" -> OrderStatus.CANCELLED;
+            default -> throw new DomainException("Unsupported persisted order status: " + raw);
+        };
+    }
+
+    private static OrderPriority parseOrderPriority(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        return switch (raw) {
+            case "LOW", "BAJA" -> OrderPriority.LOW;
+            case "MEDIUM", "MEDIA" -> OrderPriority.MEDIUM;
+            case "HIGH", "ALTA" -> OrderPriority.HIGH;
+            case "CRITICAL", "CRITICA" -> OrderPriority.CRITICAL;
+            default -> throw new DomainException("Unsupported persisted order priority: " + raw);
+        };
     }
 }
