@@ -12,7 +12,7 @@ class MaintenanceOrderPersistenceAdapterSchemaTest {
 
     @Test
     void serializedMaintenanceOrderCostSchemaKeepsMaximumAsTheSameDouble() throws Exception {
-        Method decimalCostProp = MaintenanceOrderPersistenceAdapter.class.getDeclaredMethod("decimalCostProp");
+        Method decimalCostProp = MaintenanceOrderDatabaseInitializer.class.getDeclaredMethod("decimalCostProp");
         decimalCostProp.setAccessible(true);
 
         Document schema = (Document) decimalCostProp.invoke(null);
