@@ -40,13 +40,15 @@ public class MaintenanceOrderDatabaseInitializer {
     }
 
     @EventListener(ApplicationReadyEvent.class)
-    public void verifyDatabaseSchemaOnStartup() {
+    public Mono<Void> verifyDatabaseSchemaOnStartup() {
         if (mongoTemplate == null) {
-            return;
+            return Mono.empty();
         }
         disableTypeDiscriminator(mongoTemplate);
-        initializeDatabase().subscribe(null,
-                err -> log.warn("MongoDB schema verification deferred [type={}]", err.getClass().getSimpleName()));
+        return initializeDatabase()
+                .doOnError(err -> log.warn("MongoDB schema verification deferred [type={}]",
+                        err.getClass().getSimpleName()))
+                .onErrorMap(err -> new SchemaInitializationException());
     }
 
     Mono<Void> initializeDatabase() {
@@ -183,5 +185,13 @@ public class MaintenanceOrderDatabaseInitializer {
         return new Document("bsonType", List.of("decimal", "null"))
                 .append("minimum", 0)
                 .append("maximum", WorkshopDetail.MAX_COST.doubleValue());
+    }
+
+    static final class SchemaInitializationException extends RuntimeException {
+        static final String SAFE_MESSAGE = "MongoDB schema initialization failed; application startup continues";
+
+        SchemaInitializationException() {
+            super(SAFE_MESSAGE);
+        }
     }
 }

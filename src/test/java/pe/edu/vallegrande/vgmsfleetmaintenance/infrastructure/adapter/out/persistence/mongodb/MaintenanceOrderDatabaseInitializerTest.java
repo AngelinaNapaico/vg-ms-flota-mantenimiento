@@ -1,6 +1,12 @@
 package pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.out.persistence.mongodb;
 
 import org.bson.Document;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
 import org.springframework.data.mongodb.core.index.Index;
@@ -12,6 +18,8 @@ import java.util.Arrays;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -19,7 +27,12 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.Duration;
+
+@ExtendWith(OutputCaptureExtension.class)
 class MaintenanceOrderDatabaseInitializerTest {
+
+    private static final String FAKE_CONNECTION_STRING = "mongodb://fake-user:fake-password@fake-host:27017/private-db";
 
     @Test
     void persistenceAdapterDoesNotOwnDatabaseInitialization() {
@@ -53,5 +66,45 @@ class MaintenanceOrderDatabaseInitializerTest {
         verify(mongoTemplate, times(2)).executeCommand(any(Document.class));
         verify(mongoTemplate).indexOps(MaintenanceOrderDatabaseInitializer.MAINTENANCE_ORDER_AUDITS_COLLECTION);
         verify(indexOperations, times(3)).ensureIndex(any(Index.class));
+    }
+
+    @Test
+    void failedStartupVerificationUsesSafeExceptionWithoutCause() {
+        ReactiveMongoTemplate mongoTemplate = mock(ReactiveMongoTemplate.class);
+        when(mongoTemplate.collectionExists(anyString()))
+                .thenReturn(Mono.error(new IllegalStateException(FAKE_CONNECTION_STRING)));
+        MaintenanceOrderDatabaseInitializer initializer = new MaintenanceOrderDatabaseInitializer(mongoTemplate);
+
+        StepVerifier.create(initializer.verifyDatabaseSchemaOnStartup())
+                .expectErrorSatisfies(error -> {
+                    assertTrue(error instanceof MaintenanceOrderDatabaseInitializer.SchemaInitializationException);
+                    assertTrue(error.getMessage().equals(
+                            MaintenanceOrderDatabaseInitializer.SchemaInitializationException.SAFE_MESSAGE));
+                    assertNull(error.getCause());
+                })
+                .verify();
+    }
+
+    @Test
+    void springEventListenerLogsOnlySafeFailureAndKeepsContextActive(CapturedOutput output) {
+        ReactiveMongoTemplate mongoTemplate = mock(ReactiveMongoTemplate.class);
+        when(mongoTemplate.collectionExists(anyString()))
+                .thenReturn(Mono.error(new IllegalStateException(FAKE_CONNECTION_STRING)));
+        try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
+            context.registerBean(ReactiveMongoTemplate.class, () -> mongoTemplate);
+            context.registerBean(MaintenanceOrderDatabaseInitializer.class,
+                    () -> new MaintenanceOrderDatabaseInitializer(mongoTemplate));
+            context.refresh();
+
+            context.publishEvent(new ApplicationReadyEvent(new SpringApplication(), new String[0], context,
+                    Duration.ZERO));
+
+            assertTrue(context.isActive());
+            assertTrue(output.getAll().contains(
+                    "MongoDB schema verification deferred [type=IllegalStateException]"));
+            assertTrue(output.getAll().contains(
+                    MaintenanceOrderDatabaseInitializer.SchemaInitializationException.SAFE_MESSAGE));
+            assertFalse(output.getAll().contains(FAKE_CONNECTION_STRING));
+        }
     }
 }
