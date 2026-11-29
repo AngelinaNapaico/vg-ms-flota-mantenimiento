@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrder;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.in.MaintenanceOrderUseCase;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderStatus;
-import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderValidationLimits;
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.OrderValidationLimits;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.PageRequest;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.PageResult;
 import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.in.rest.dto.request.AssignWorkshopRequest;

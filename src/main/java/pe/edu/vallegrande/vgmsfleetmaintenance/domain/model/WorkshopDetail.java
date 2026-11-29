@@ -2,7 +2,6 @@ package pe.edu.vallegrande.vgmsfleetmaintenance.domain.model;
 
 import lombok.Getter;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.exception.DomainException;
-import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderValidationLimits;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

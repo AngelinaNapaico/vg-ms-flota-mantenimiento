@@ -21,7 +21,7 @@ import pe.edu.vallegrande.vgmsfleetmaintenance.application.support.MaintenanceOr
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.exception.DomainException;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrder;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.out.MaintenanceOrderRepositoryPort;
-import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderValidationLimits;
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.OrderValidationLimits;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.PageRequest;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.PageResult;
 import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.out.persistence.mongodb.document.MaintenanceOrderDocument;

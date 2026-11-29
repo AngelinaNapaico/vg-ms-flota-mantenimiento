@@ -6,7 +6,6 @@ import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.MaintenanceType;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderPriority;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderStatus;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderUpdateDetails;
-import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderValidationLimits;
 
 import java.time.Instant;
 

@@ -9,7 +9,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderValidationLimits;
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.OrderValidationLimits;
 
 /**
  * Request DTO for substantiated cancellation of a maintenance order.

@@ -1,4 +1,4 @@
-package pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo;
+package pe.edu.vallegrande.vgmsfleetmaintenance.domain.model;
 
 /**
  * Shared business validation limits and lifecycle record status constants.
