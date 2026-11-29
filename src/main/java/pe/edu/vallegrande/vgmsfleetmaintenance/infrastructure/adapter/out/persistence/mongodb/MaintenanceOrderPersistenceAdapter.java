@@ -22,6 +22,7 @@ import pe.edu.vallegrande.vgmsfleetmaintenance.domain.exception.DomainException;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrder;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.out.MaintenanceOrderRepositoryPort;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.OrderValidationLimits;
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.WorkshopDetail;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.PageRequest;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.PageResult;
 import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.out.persistence.mongodb.document.MaintenanceOrderDocument;
@@ -49,7 +50,6 @@ public class MaintenanceOrderPersistenceAdapter implements MaintenanceOrderRepos
     private static final String CREATED_AT_FIELD = "createdAt";
     private static final String DUPLICATE_KEY_MESSAGE = "A maintenance order with this code or active status already exists";
     private static final String CONCURRENT_UPDATE_MESSAGE = "The maintenance order was updated concurrently. Please retry.";
-    private static final double MAX_COST_SCHEMA_BOUND = 99999999.99;
 
     private final MaintenanceOrderRepository repository;
     private final ReactiveMongoTemplate mongoTemplate;
@@ -463,6 +463,6 @@ public class MaintenanceOrderPersistenceAdapter implements MaintenanceOrderRepos
     private static Document decimalCostProp() {
         return new Document("bsonType", List.of("decimal", "null"))
                 .append("minimum", 0)
-                .append("maximum", MAX_COST_SCHEMA_BOUND);
+                .append("maximum", WorkshopDetail.MAX_COST.doubleValue());
     }
 }

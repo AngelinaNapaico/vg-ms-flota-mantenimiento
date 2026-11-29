@@ -5,6 +5,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.out.client.auth.dto.AuthUserDTO;
+import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.security.RoleConstants;
 
 import java.util.Map;
 import java.util.Set;
@@ -18,14 +19,13 @@ public final class AuthUserMapper {
 
     private static final String ANONYMOUS_USER = "ANONYMOUS";
     private static final String ROLE_PREFIX = "ROLE_";
-    private static final String SUPER_ADMIN_ROLE = "SUPER_ADMIN";
     private static final Set<String> ENTITY_WIDE_ROLES = Set.of(
-            "SUPER_ADMIN",
-            "ADMIN",
-            "ENTIDAD_ADMIN",
-            "MUNICIPALIDAD_ADMIN",
-            "ANALISTA",
-            "ANALISTA_ENTIDAD");
+            RoleConstants.SUPER_ADMIN,
+            RoleConstants.ADMIN,
+            RoleConstants.ENTIDAD_ADMIN,
+            RoleConstants.MUNICIPALIDAD_ADMIN,
+            RoleConstants.ANALISTA,
+            RoleConstants.ANALISTA_ENTIDAD);
 
     private AuthUserMapper() {
     }
@@ -39,7 +39,7 @@ public final class AuthUserMapper {
         String username = resolveUsername(claims, authentication);
         String entityId = normalizeClaim(claims.get("eid"));
         Set<String> normalizedRoles = extractNormalizedRoles(authentication);
-        boolean globalAccess = normalizedRoles.contains(SUPER_ADMIN_ROLE);
+        boolean globalAccess = normalizedRoles.contains(RoleConstants.SUPER_ADMIN);
         boolean entityWideAccess = globalAccess
                 || normalizedRoles.stream().anyMatch(ENTITY_WIDE_ROLES::contains);
 

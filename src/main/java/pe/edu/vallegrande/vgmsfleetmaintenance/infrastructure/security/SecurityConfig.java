@@ -54,12 +54,14 @@ public class SecurityConfig {
         };
 
         private static final String[] READ_ROLES = {
-                        "SUPER_ADMIN", "ADMIN", "MUNICIPALIDAD_ADMIN", "ENTIDAD_ADMIN",
-                        "OPERADOR_ENTIDAD", "CIUDADANO", "ANALISTA", "ANALISTA_ENTIDAD"
+                        RoleConstants.SUPER_ADMIN, RoleConstants.ADMIN, RoleConstants.MUNICIPALIDAD_ADMIN,
+                        RoleConstants.ENTIDAD_ADMIN, RoleConstants.OPERADOR_ENTIDAD, RoleConstants.CIUDADANO,
+                        RoleConstants.ANALISTA, RoleConstants.ANALISTA_ENTIDAD
         };
 
         private static final String[] WRITE_ROLES = {
-                        "SUPER_ADMIN", "ADMIN", "ENTIDAD_ADMIN", "OPERADOR_ENTIDAD"
+                        RoleConstants.SUPER_ADMIN, RoleConstants.ADMIN, RoleConstants.ENTIDAD_ADMIN,
+                        RoleConstants.OPERADOR_ENTIDAD
         };
 
         @Bean
