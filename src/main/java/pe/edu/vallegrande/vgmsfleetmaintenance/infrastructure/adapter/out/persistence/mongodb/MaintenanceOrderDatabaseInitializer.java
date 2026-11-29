@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 import pe.edu.vallegrande.vgmsfleetmaintenance.application.usecase.MaintenanceOrderAuditSupport;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.OrderValidationLimits;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.WorkshopDetail;
+import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.exception.custom.SchemaInitializationException;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -187,11 +188,4 @@ public class MaintenanceOrderDatabaseInitializer {
                 .append("maximum", WorkshopDetail.MAX_COST.doubleValue());
     }
 
-    static final class SchemaInitializationException extends RuntimeException {
-        static final String SAFE_MESSAGE = "MongoDB schema initialization failed; application startup continues";
-
-        SchemaInitializationException() {
-            super(SAFE_MESSAGE);
-        }
-    }
 }

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
 import org.springframework.data.mongodb.core.index.Index;
 import org.springframework.data.mongodb.core.index.ReactiveIndexOperations;
+import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.exception.custom.SchemaInitializationException;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
@@ -77,9 +78,9 @@ class MaintenanceOrderDatabaseInitializerTest {
 
         StepVerifier.create(initializer.verifyDatabaseSchemaOnStartup())
                 .expectErrorSatisfies(error -> {
-                    assertTrue(error instanceof MaintenanceOrderDatabaseInitializer.SchemaInitializationException);
+                    assertTrue(error instanceof SchemaInitializationException);
                     assertTrue(error.getMessage().equals(
-                            MaintenanceOrderDatabaseInitializer.SchemaInitializationException.SAFE_MESSAGE));
+                            SchemaInitializationException.SAFE_MESSAGE));
                     assertNull(error.getCause());
                 })
                 .verify();
@@ -103,7 +104,7 @@ class MaintenanceOrderDatabaseInitializerTest {
             assertTrue(output.getAll().contains(
                     "MongoDB schema verification deferred [type=IllegalStateException]"));
             assertTrue(output.getAll().contains(
-                    MaintenanceOrderDatabaseInitializer.SchemaInitializationException.SAFE_MESSAGE));
+                    SchemaInitializationException.SAFE_MESSAGE));
             assertFalse(output.getAll().contains(FAKE_CONNECTION_STRING));
         }
     }
