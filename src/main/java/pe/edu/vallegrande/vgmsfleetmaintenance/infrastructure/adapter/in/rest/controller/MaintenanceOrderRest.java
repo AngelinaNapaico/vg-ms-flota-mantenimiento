@@ -22,12 +22,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrder;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.in.MaintenanceOrderUseCase;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderStatus;
-import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.OrderValidationLimits;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.PageRequest;
-import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.PageResult;
 import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.in.rest.dto.request.AssignWorkshopRequest;
 import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.in.rest.dto.request.CancelOrderRequest;
 import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.in.rest.dto.request.CreateMaintenanceOrderRequest;
@@ -52,6 +49,9 @@ import reactor.core.publisher.Mono;
 @Tag(name = "Fleet Maintenance Orders", description = "Reactive endpoints for managing fleet maintenance order lifecycles")
 public class MaintenanceOrderRest {
 
+        private static final int PATH_ID_MAX_LENGTH = 50;
+        private static final int ENTITY_ID_MAX_LENGTH = 100;
+
         private static final String PATH_ID_PATTERN = "^[a-zA-Z0-9_-]+$";
 
         private final MaintenanceOrderUseCase useCase;
@@ -63,7 +63,9 @@ public class MaintenanceOrderRest {
                         @RequestParam(defaultValue = PageRequest.DEFAULT_PAGE_PARAM) int page,
                         @RequestParam(defaultValue = PageRequest.DEFAULT_SIZE_PARAM) int size) {
                 return toPagedOkResponse(
-                                useCase.findAll(PageRequest.of(page, size)),
+                                useCase.findAll(PageRequest.of(page, size))
+                                                .map(result -> PageResponse.from(result,
+                                                                MaintenanceOrderRestMapper::toResponse)),
                                 "Maintenance orders listed");
         }
 
@@ -71,17 +73,22 @@ public class MaintenanceOrderRest {
         @PreAuthorize(RoleConstants.READ_ROLES)
         @Operation(summary = "Get maintenance order by unique ID")
         public Mono<ResponseEntity<ApiResponse<MaintenanceOrderDetailResponse>>> getById(
-                        @Parameter(description = "Unique ID of the maintenance order") @PathVariable @NotBlank @Size(min = 1, max = OrderValidationLimits.MAX_PATH_ID_LENGTH) @Pattern(regexp = PATH_ID_PATTERN, message = "Invalid ID format") String id) {
-                return toDetailResponse(useCase.findById(id), HttpStatus.OK, "Maintenance order retrieved");
+                        @Parameter(description = "Unique ID of the maintenance order") @PathVariable @NotBlank @Size(min = 1, max = PATH_ID_MAX_LENGTH) @Pattern(regexp = PATH_ID_PATTERN, message = "Invalid ID format") String id) {
+                return toDetailResponse(
+                                useCase.findById(id).map(MaintenanceOrderRestMapper::toDetailResponse),
+                                HttpStatus.OK,
+                                "Maintenance order retrieved");
         }
 
         @GetMapping("/codes/{code}")
         @PreAuthorize(RoleConstants.READ_ROLES)
         @Operation(summary = "Get maintenance order by tenant-scoped tracking code")
         public Mono<ResponseEntity<ApiResponse<MaintenanceOrderDetailResponse>>> getByCode(
-                        @Parameter(description = "Order tracking code") @PathVariable @NotBlank @Size(min = 1, max = OrderValidationLimits.MAX_PATH_ID_LENGTH) @Pattern(regexp = PATH_ID_PATTERN, message = "Invalid code format") String code,
-                        @RequestParam(required = false) @Size(max = OrderValidationLimits.MAX_ID_LENGTH) @Pattern(regexp = "^$|^[a-zA-Z0-9_-]+$", message = "Invalid entity ID format") String entityId) {
-                return toDetailResponse(useCase.findByCode(code, entityId), HttpStatus.OK,
+                        @Parameter(description = "Order tracking code") @PathVariable @NotBlank @Size(min = 1, max = PATH_ID_MAX_LENGTH) @Pattern(regexp = PATH_ID_PATTERN, message = "Invalid code format") String code,
+                        @RequestParam(required = false) @Size(max = ENTITY_ID_MAX_LENGTH) @Pattern(regexp = "^$|^[a-zA-Z0-9_-]+$", message = "Invalid entity ID format") String entityId) {
+                return toDetailResponse(
+                                useCase.findByCode(code, entityId).map(MaintenanceOrderRestMapper::toDetailResponse),
+                                HttpStatus.OK,
                                 "Maintenance order retrieved");
         }
 
@@ -89,11 +96,13 @@ public class MaintenanceOrderRest {
         @PreAuthorize(RoleConstants.READ_ROLES)
         @Operation(summary = "List maintenance history of an operational resource")
         public Mono<ResponseEntity<ApiResponse<PageResponse<MaintenanceOrderResponse>>>> getByResource(
-                        @Parameter(description = "Operational resource ID") @PathVariable @NotBlank @Size(min = 1, max = OrderValidationLimits.MAX_PATH_ID_LENGTH) @Pattern(regexp = PATH_ID_PATTERN, message = "Invalid resource ID format") String resourceId,
+                        @Parameter(description = "Operational resource ID") @PathVariable @NotBlank @Size(min = 1, max = PATH_ID_MAX_LENGTH) @Pattern(regexp = PATH_ID_PATTERN, message = "Invalid resource ID format") String resourceId,
                         @RequestParam(defaultValue = PageRequest.DEFAULT_PAGE_PARAM) int page,
                         @RequestParam(defaultValue = PageRequest.DEFAULT_SIZE_PARAM) int size) {
                 return toPagedOkResponse(
-                                useCase.findByResource(resourceId, PageRequest.of(page, size)),
+                                useCase.findByResource(resourceId, PageRequest.of(page, size))
+                                                .map(result -> PageResponse.from(result,
+                                                                MaintenanceOrderRestMapper::toResponse)),
                                 "Resource maintenance orders listed");
         }
 
@@ -101,11 +110,13 @@ public class MaintenanceOrderRest {
         @PreAuthorize(RoleConstants.READ_ROLES)
         @Operation(summary = "List orders belonging to an entity")
         public Mono<ResponseEntity<ApiResponse<PageResponse<MaintenanceOrderResponse>>>> getByEntity(
-                        @Parameter(description = "Entity ID") @PathVariable @NotBlank @Size(min = 1, max = OrderValidationLimits.MAX_PATH_ID_LENGTH) @Pattern(regexp = PATH_ID_PATTERN, message = "Invalid entity ID format") String entityId,
+                        @Parameter(description = "Entity ID") @PathVariable @NotBlank @Size(min = 1, max = PATH_ID_MAX_LENGTH) @Pattern(regexp = PATH_ID_PATTERN, message = "Invalid entity ID format") String entityId,
                         @RequestParam(defaultValue = PageRequest.DEFAULT_PAGE_PARAM) int page,
                         @RequestParam(defaultValue = PageRequest.DEFAULT_SIZE_PARAM) int size) {
                 return toPagedOkResponse(
-                                useCase.findByEntity(entityId, PageRequest.of(page, size)),
+                                useCase.findByEntity(entityId, PageRequest.of(page, size))
+                                                .map(result -> PageResponse.from(result,
+                                                                MaintenanceOrderRestMapper::toResponse)),
                                 "Entity maintenance orders listed");
         }
 
@@ -117,7 +128,9 @@ public class MaintenanceOrderRest {
                         @RequestParam(defaultValue = PageRequest.DEFAULT_PAGE_PARAM) int page,
                         @RequestParam(defaultValue = PageRequest.DEFAULT_SIZE_PARAM) int size) {
                 return toPagedOkResponse(
-                                useCase.findByStatus(status, PageRequest.of(page, size)),
+                                useCase.findByStatus(status, PageRequest.of(page, size))
+                                                .map(result -> PageResponse.from(result,
+                                                                MaintenanceOrderRestMapper::toResponse)),
                                 "Status maintenance orders listed");
         }
 
@@ -128,7 +141,8 @@ public class MaintenanceOrderRest {
         public Mono<ResponseEntity<ApiResponse<MaintenanceOrderDetailResponse>>> create(
                         @Valid @RequestBody CreateMaintenanceOrderRequest request) {
                 return toDetailResponse(
-                                useCase.create(MaintenanceOrderRestMapper.toDomain(request)),
+                                useCase.create(MaintenanceOrderRestMapper.toDomain(request))
+                                                .map(MaintenanceOrderRestMapper::toDetailResponse),
                                 HttpStatus.CREATED,
                                 "Maintenance order created");
         }
@@ -137,10 +151,11 @@ public class MaintenanceOrderRest {
         @PreAuthorize(RoleConstants.WRITE_ROLES)
         @Operation(summary = "Update editable details of an open maintenance order")
         public Mono<ResponseEntity<ApiResponse<MaintenanceOrderDetailResponse>>> update(
-                        @PathVariable @NotBlank @Size(min = 1, max = OrderValidationLimits.MAX_PATH_ID_LENGTH) @Pattern(regexp = PATH_ID_PATTERN, message = "Invalid ID format") String id,
+                        @PathVariable @NotBlank @Size(min = 1, max = PATH_ID_MAX_LENGTH) @Pattern(regexp = PATH_ID_PATTERN, message = "Invalid ID format") String id,
                         @Valid @RequestBody UpdateMaintenanceOrderRequest request) {
                 return toDetailResponse(
-                                useCase.update(id, MaintenanceOrderRestMapper.toUpdateDetails(request)),
+                                useCase.update(id, MaintenanceOrderRestMapper.toUpdateDetails(request))
+                                                .map(MaintenanceOrderRestMapper::toDetailResponse),
                                 HttpStatus.OK,
                                 "Maintenance order updated");
         }
@@ -149,10 +164,11 @@ public class MaintenanceOrderRest {
         @PreAuthorize(RoleConstants.WRITE_ROLES)
         @Operation(summary = "Assign external workshop and transition order to IN_DIAGNOSIS")
         public Mono<ResponseEntity<ApiResponse<MaintenanceOrderDetailResponse>>> assignWorkshop(
-                        @PathVariable @NotBlank @Size(min = 1, max = OrderValidationLimits.MAX_PATH_ID_LENGTH) @Pattern(regexp = PATH_ID_PATTERN, message = "Invalid ID format") String id,
+                        @PathVariable @NotBlank @Size(min = 1, max = PATH_ID_MAX_LENGTH) @Pattern(regexp = PATH_ID_PATTERN, message = "Invalid ID format") String id,
                         @Valid @RequestBody AssignWorkshopRequest request) {
                 return toDetailResponse(
-                                useCase.assignWorkshop(id, MaintenanceOrderRestMapper.toDomain(request)),
+                                useCase.assignWorkshop(id, MaintenanceOrderRestMapper.toDomain(request))
+                                                .map(MaintenanceOrderRestMapper::toDetailResponse),
                                 HttpStatus.OK,
                                 "Workshop assigned to maintenance order");
         }
@@ -161,16 +177,20 @@ public class MaintenanceOrderRest {
         @PreAuthorize(RoleConstants.WRITE_ROLES)
         @Operation(summary = "Transition maintenance order to IN_WORKSHOP")
         public Mono<ResponseEntity<ApiResponse<MaintenanceOrderDetailResponse>>> startRepair(
-                        @PathVariable @NotBlank @Size(min = 1, max = OrderValidationLimits.MAX_PATH_ID_LENGTH) @Pattern(regexp = PATH_ID_PATTERN, message = "Invalid ID format") String id) {
-                return toDetailResponse(useCase.startRepair(id), HttpStatus.OK, "Maintenance repair started");
+                        @PathVariable @NotBlank @Size(min = 1, max = PATH_ID_MAX_LENGTH) @Pattern(regexp = PATH_ID_PATTERN, message = "Invalid ID format") String id) {
+                return toDetailResponse(
+                                useCase.startRepair(id).map(MaintenanceOrderRestMapper::toDetailResponse),
+                                HttpStatus.OK,
+                                "Maintenance repair started");
         }
 
         @PatchMapping("/{id}/quality-control")
         @PreAuthorize(RoleConstants.WRITE_ROLES)
         @Operation(summary = "Transition maintenance order to IN_QUALITY_CONTROL")
         public Mono<ResponseEntity<ApiResponse<MaintenanceOrderDetailResponse>>> passToQualityControl(
-                        @PathVariable @NotBlank @Size(min = 1, max = OrderValidationLimits.MAX_PATH_ID_LENGTH) @Pattern(regexp = PATH_ID_PATTERN, message = "Invalid ID format") String id) {
-                return toDetailResponse(useCase.passToQualityControl(id), HttpStatus.OK,
+                        @PathVariable @NotBlank @Size(min = 1, max = PATH_ID_MAX_LENGTH) @Pattern(regexp = PATH_ID_PATTERN, message = "Invalid ID format") String id) {
+                return toDetailResponse(useCase.passToQualityControl(id)
+                                .map(MaintenanceOrderRestMapper::toDetailResponse), HttpStatus.OK,
                                 "Order moved to quality control");
         }
 
@@ -178,10 +198,11 @@ public class MaintenanceOrderRest {
         @PreAuthorize(RoleConstants.WRITE_ROLES)
         @Operation(summary = "Issue technical discharge and restore resource availability")
         public Mono<ResponseEntity<ApiResponse<MaintenanceOrderDetailResponse>>> issueTechnicalDischarge(
-                        @PathVariable @NotBlank @Size(min = 1, max = OrderValidationLimits.MAX_PATH_ID_LENGTH) @Pattern(regexp = PATH_ID_PATTERN, message = "Invalid ID format") String id,
+                        @PathVariable @NotBlank @Size(min = 1, max = PATH_ID_MAX_LENGTH) @Pattern(regexp = PATH_ID_PATTERN, message = "Invalid ID format") String id,
                         @Valid @RequestBody TechnicalDischargeRequest request) {
                 return toDetailResponse(
-                                useCase.issueTechnicalDischarge(id, MaintenanceOrderRestMapper.toDomain(request)),
+                                useCase.issueTechnicalDischarge(id, MaintenanceOrderRestMapper.toDomain(request))
+                                                .map(MaintenanceOrderRestMapper::toDetailResponse),
                                 HttpStatus.OK,
                                 "Technical discharge issued");
         }
@@ -190,29 +211,28 @@ public class MaintenanceOrderRest {
         @PreAuthorize(RoleConstants.WRITE_ROLES)
         @Operation(summary = "Cancel maintenance order and restore resource availability")
         public Mono<ResponseEntity<ApiResponse<MaintenanceOrderDetailResponse>>> cancel(
-                        @PathVariable @NotBlank @Size(min = 1, max = OrderValidationLimits.MAX_PATH_ID_LENGTH) @Pattern(regexp = PATH_ID_PATTERN, message = "Invalid ID format") String id,
+                        @PathVariable @NotBlank @Size(min = 1, max = PATH_ID_MAX_LENGTH) @Pattern(regexp = PATH_ID_PATTERN, message = "Invalid ID format") String id,
                         @Valid @RequestBody CancelOrderRequest request) {
                 return toDetailResponse(
-                                useCase.cancel(id, request.getReason(), ""),
+                                useCase.cancel(id, request.getReason(), "")
+                                                .map(MaintenanceOrderRestMapper::toDetailResponse),
                                 HttpStatus.OK,
                                 "Maintenance order cancelled");
         }
 
         private Mono<ResponseEntity<ApiResponse<PageResponse<MaintenanceOrderResponse>>>> toPagedOkResponse(
-                        Mono<PageResult<MaintenanceOrder>> pageMono,
+                        Mono<PageResponse<MaintenanceOrderResponse>> pageMono,
                         String message) {
                 return pageMono
-                                .map(result -> PageResponse.from(result, MaintenanceOrderRestMapper::toResponse))
                                 .map(pageData -> ResponseEntity
                                                 .ok(ApiResponse.success(HttpStatus.OK, message, pageData)));
         }
 
         private Mono<ResponseEntity<ApiResponse<MaintenanceOrderDetailResponse>>> toDetailResponse(
-                        Mono<MaintenanceOrder> orderMono,
+                        Mono<MaintenanceOrderDetailResponse> orderMono,
                         HttpStatus status,
                         String message) {
                 return orderMono
-                                .map(MaintenanceOrderRestMapper::toDetailResponse)
                                 .map(dto -> ResponseEntity.status(status)
                                                 .body(ApiResponse.success(status, message, dto)));
         }
