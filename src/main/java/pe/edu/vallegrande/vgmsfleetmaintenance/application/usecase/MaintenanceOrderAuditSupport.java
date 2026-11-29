@@ -1,4 +1,4 @@
-package pe.edu.vallegrande.vgmsfleetmaintenance.application.support;
+package pe.edu.vallegrande.vgmsfleetmaintenance.application.usecase;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

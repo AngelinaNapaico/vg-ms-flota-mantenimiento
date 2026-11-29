@@ -17,7 +17,7 @@ import org.springframework.data.mongodb.core.index.Index;
 import org.springframework.data.mongodb.core.schema.MongoJsonSchema;
 import org.springframework.data.mongodb.core.validation.Validator;
 import org.springframework.stereotype.Component;
-import pe.edu.vallegrande.vgmsfleetmaintenance.application.support.MaintenanceOrderAuditSupport;
+import pe.edu.vallegrande.vgmsfleetmaintenance.application.usecase.MaintenanceOrderAuditSupport;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.exception.DomainException;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrder;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.out.MaintenanceOrderRepositoryPort;
