@@ -102,6 +102,9 @@ public class MaintenanceOrder {
         if (resourceId == null || resourceId.trim().isEmpty()) {
             throw new DomainException("Resource identifier is mandatory");
         }
+        if (resourcePlate == null || resourcePlate.trim().isEmpty()) {
+            throw new DomainException("Resource plate is mandatory");
+        }
         if (failureReason == null || failureReason.trim().isEmpty()) {
             throw new DomainException("Failure reason or maintenance requirement is mandatory");
         }
