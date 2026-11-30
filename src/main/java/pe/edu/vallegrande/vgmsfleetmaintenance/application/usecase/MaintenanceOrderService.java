@@ -244,20 +244,39 @@ public class MaintenanceOrderService implements MaintenanceOrderUseCase {
             String token,
             String correlationId) {
         return validateResourceOwnership(order.getResourceId(), effectiveTenant, token)
-                .then(repositoryPort.existsByResourceIdAndEntityIdAndOrderStatusNotIn(
-                        order.getResourceId(), effectiveTenant, TERMINAL_STATUSES))
+                .then(validateNoActiveOrder(order.getResourceId(), effectiveTenant))
+                .then(initializeOrderAndNotifyResource(order, effectiveTenant, actor, token))
+                .then(persistNewOrder(order))
+                .flatMap(saved -> recordCreationSuccess(saved, actor, correlationId));
+    }
+
+    private Mono<Void> validateNoActiveOrder(String resourceId, String effectiveTenant) {
+        return repositoryPort.existsByResourceIdAndEntityIdAndOrderStatusNotIn(
+                resourceId, effectiveTenant, TERMINAL_STATUSES)
                 .flatMap(existsActive -> {
                     if (Boolean.TRUE.equals(existsActive)) {
                         log.warn("Operational resource already has an active maintenance order");
                         return Mono.error(new DomainException(
                                 "Operational resource already has an active maintenance order"));
                     }
-                    order.initializeRegistration(generateOrderCode(), effectiveTenant, actor);
-                    return notifyResourceDisabled(order.getResourceId(), token)
-                            .then(Mono.defer(() -> repositoryPort.save(order)))
-                            .flatMap(saved -> auditSupport.recordSuccess(
-                                    MaintenanceOrderAuditService.ACTION_CREATE, saved, actor, correlationId));
+                    return Mono.empty();
                 });
+    }
+
+    private Mono<Void> initializeOrderAndNotifyResource(
+            MaintenanceOrder order, String effectiveTenant, String actor, String token) {
+        order.initializeRegistration(generateOrderCode(), effectiveTenant, actor);
+        return notifyResourceDisabled(order.getResourceId(), token);
+    }
+
+    private Mono<MaintenanceOrder> persistNewOrder(MaintenanceOrder order) {
+        return Mono.defer(() -> repositoryPort.save(order));
+    }
+
+    private Mono<MaintenanceOrder> recordCreationSuccess(
+            MaintenanceOrder saved, String actor, String correlationId) {
+        return auditSupport.recordSuccess(
+                MaintenanceOrderAuditService.ACTION_CREATE, saved, actor, correlationId);
     }
 
     private Mono<MaintenanceOrder> executeStateMutation(
