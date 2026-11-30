@@ -119,12 +119,12 @@ public class MaintenanceOrderSchemaPersistenceAdapter implements MaintenanceOrde
                 .append("maintenanceType", requiredStringProp())
                 .append("orderStatus", requiredStringProp())
                 .append("priority", requiredStringProp())
-                .append("failureReason", requiredStringProp())
+                .append("failureReason", requiredStringProp(OrderValidationLimits.MAX_DESCRIPTION_LENGTH))
                 .append("reportedMileage", new Document("bsonType", List.of("int", "long", "null")).append("minimum", 0))
                 .append("workshopDetail", new Document("bsonType", List.of("object", "null"))
                         .append("properties", buildWorkshopSchemaProperties()))
                 .append("technicalDischargeReport", new Document("bsonType", List.of("object", "null")))
-                .append("remarks", nullableStringProp())
+                .append("remarks", nullableStringProp(OrderValidationLimits.MAX_DESCRIPTION_LENGTH))
                 .append("status", new Document("bsonType", "string").append("enum", List.of(
                         OrderValidationLimits.ACTIVE_RECORD_STATUS,
                         OrderValidationLimits.INACTIVE_RECORD_STATUS)))
@@ -172,15 +172,23 @@ public class MaintenanceOrderSchemaPersistenceAdapter implements MaintenanceOrde
                 .append("estimatedCost", decimalCostProp())
                 .append("finalCost", decimalCostProp())
                 .append("estimatedDeliveryDate", new Document("bsonType", List.of("date", "null")))
-                .append("initialDiagnosis", nullableStringProp());
+                .append("initialDiagnosis", nullableStringProp(OrderValidationLimits.MAX_DESCRIPTION_LENGTH));
     }
 
     private static Document requiredStringProp() {
         return new Document("bsonType", "string").append("minLength", 1);
     }
 
+    private static Document requiredStringProp(int maxLength) {
+        return requiredStringProp().append("maxLength", maxLength);
+    }
+
     private static Document nullableStringProp() {
         return new Document("bsonType", List.of("string", "null"));
+    }
+
+    private static Document nullableStringProp(int maxLength) {
+        return nullableStringProp().append("maxLength", maxLength);
     }
 
     private static Document decimalCostProp() {
