@@ -34,6 +34,7 @@ import java.time.Instant;
         @CompoundIndex(name = "idx_order_status_entity", def = "{'orderStatus': 1, 'entityId': 1}"),
         @CompoundIndex(name = "idx_entity_created_at", def = "{'entityId': 1, 'createdAt': -1}"),
         @CompoundIndex(name = "idx_entity_reported_by_created_at", def = "{'entityId': 1, 'reportedByDni': 1, 'createdAt': -1}"),
+        @CompoundIndex(name = "idx_entity_status_reporter_created_at", def = "{'entityId': 1, 'orderStatus': 1, 'reportedByDni': 1, 'createdAt': -1}"),
         @CompoundIndex(name = "idx_unique_active_resource_order", def = "{'entityId': 1, 'resourceId': 1, 'active': 1}", partialFilter = "{'active': true}", unique = true)
 })
 public class MaintenanceOrderDocument {
