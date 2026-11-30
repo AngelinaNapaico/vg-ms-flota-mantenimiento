@@ -16,6 +16,7 @@ import org.springframework.web.server.ServerWebInputException;
 import pe.edu.vallegrande.vgmsfleetmaintenance.application.mapper.FieldNameMapper;
 import pe.edu.vallegrande.vgmsfleetmaintenance.application.mapper.ValidationMessageMapper;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.exception.DomainException;
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.exception.DomainConflictException;
 import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.in.rest.dto.response.ApiResponse;
 import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.exception.custom.UpstreamServiceException;
 import reactor.core.publisher.Mono;
@@ -47,6 +48,15 @@ public class GlobalExceptionHandler {
                 "Validation constraints failed",
                 fieldErrors);
         return Mono.just(ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(body));
+    }
+
+    @ExceptionHandler(DomainConflictException.class)
+    public Mono<ResponseEntity<ApiResponse<Void>>> handleDomainConflict(DomainConflictException ex) {
+        log.warn("Domain conflict - type: {}", ex.getClass().getSimpleName());
+        return Mono.just(buildResponse(
+                HttpStatus.CONFLICT,
+                "Conflict",
+                "Operational resource already has an active maintenance order"));
     }
 
     @ExceptionHandler(DomainException.class)

@@ -131,7 +131,7 @@ class IdempotencyIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(duplicateRetryPayload)
                 .exchange()
-                .expectStatus().isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+                .expectStatus().isEqualTo(HttpStatus.CONFLICT);
 
         assertEquals(1, persistedOrders.size());
         assertEquals("REGISTERED", persistedOrders.get(0).getOrderStatus());
