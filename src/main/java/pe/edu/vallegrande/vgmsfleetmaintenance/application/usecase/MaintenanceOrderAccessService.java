@@ -113,8 +113,7 @@ public class MaintenanceOrderAccessService implements MaintenanceOrderAccessUseC
                     }
                     return resolveCurrentActor().flatMap(actor -> isOwnedByActor(order, actor)
                             ? Mono.just(order)
-                            : Mono.error(new AccessDeniedException(
-                                    "Access denied: maintenance order is not assigned to the authenticated user")));
+                            : Mono.error(DomainException.notFound(ORDER_NOT_FOUND_MESSAGE)));
                 });
     }
 

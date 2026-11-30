@@ -553,14 +553,14 @@ class MaintenanceOrderServiceTest {
                 null, null, null, "Unauthorized edit of colleague order", null);
 
         StepVerifier.create(useCase.update("order-other-user", updateDetails))
-                .expectError(AccessDeniedException.class)
+                .expectErrorMatches(err -> err instanceof DomainException de && de.isNotFound())
                 .verify();
 
         verify(repositoryPort, never()).save(any());
         verify(auditLogRepositoryPort, times(1)).recordAudit(
                 eq("UPDATE"), eq("order-other-user"), eq("RESOURCE_UNAVAILABLE"), eq("test-user"),
                 eq("ent-policia"), eq("FAILED"), argThat(id -> id != null && !id.isBlank()),
-                eq("AccessDeniedException"));
+                eq("DomainException"));
     }
 
     @Test
