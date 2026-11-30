@@ -123,8 +123,10 @@ public class MaintenanceOrderSchemaPersistenceAdapter implements MaintenanceOrde
                 .append("reportedMileage", new Document("bsonType", List.of("int", "long", "null")).append("minimum", 0))
                 .append("workshopDetail", new Document("bsonType", List.of("object", "null"))
                         .append("properties", buildWorkshopSchemaProperties()))
-                .append("technicalDischargeReport", new Document("bsonType", List.of("object", "null")))
-                .append("remarks", nullableStringProp(OrderValidationLimits.MAX_DESCRIPTION_LENGTH))
+                .append("technicalDischargeReport", new Document("bsonType", List.of("object", "null"))
+                        .append("properties", new Document("remarks",
+                                nullableStringProp(OrderValidationLimits.MAX_DESCRIPTION_LENGTH))))
+                .append("remarks", nullableStringProp(OrderValidationLimits.MAX_CANCELLED_REMARKS_LENGTH))
                 .append("status", new Document("bsonType", "string").append("enum", List.of(
                         OrderValidationLimits.ACTIVE_RECORD_STATUS,
                         OrderValidationLimits.INACTIVE_RECORD_STATUS)))

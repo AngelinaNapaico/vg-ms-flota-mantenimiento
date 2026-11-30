@@ -14,11 +14,15 @@ class MaintenanceOrderSchemaLengthTest {
         Document properties = schema.get("properties", Document.class);
         Document workshop = properties.get("workshopDetail", Document.class);
         Document workshopProperties = workshop.get("properties", Document.class);
+        Document discharge = properties.get("technicalDischargeReport", Document.class);
+        Document dischargeProperties = discharge.get("properties", Document.class);
 
         assertEquals(OrderValidationLimits.MAX_DESCRIPTION_LENGTH,
                 properties.get("failureReason", Document.class).getInteger("maxLength"));
-        assertEquals(OrderValidationLimits.MAX_DESCRIPTION_LENGTH,
+        assertEquals(OrderValidationLimits.MAX_CANCELLED_REMARKS_LENGTH,
                 properties.get("remarks", Document.class).getInteger("maxLength"));
+        assertEquals(OrderValidationLimits.MAX_DESCRIPTION_LENGTH,
+                dischargeProperties.get("remarks", Document.class).getInteger("maxLength"));
         assertEquals(OrderValidationLimits.MAX_DESCRIPTION_LENGTH,
                 workshopProperties.get("initialDiagnosis", Document.class).getInteger("maxLength"));
     }

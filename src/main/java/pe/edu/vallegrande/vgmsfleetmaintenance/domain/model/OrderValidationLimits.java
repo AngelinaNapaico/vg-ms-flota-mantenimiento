@@ -16,6 +16,9 @@ public final class OrderValidationLimits {
     public static final int MAX_ADDRESS_LENGTH = 250;
     public static final int MAX_SHORT_TEXT_LENGTH = 500;
     public static final int MAX_DESCRIPTION_LENGTH = 1000;
+    public static final int MAX_CANCELLED_REMARKS_LENGTH = MAX_DESCRIPTION_LENGTH
+            + " | Cancelled: ".length()
+            + MAX_SHORT_TEXT_LENGTH;
 
     public static final int MAX_DECIMAL_INTEGER_DIGITS = 8;
     public static final int MONETARY_SCALE = 2;
