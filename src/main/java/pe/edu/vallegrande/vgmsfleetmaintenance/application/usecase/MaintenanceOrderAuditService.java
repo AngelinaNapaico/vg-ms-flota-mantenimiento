@@ -8,6 +8,7 @@ import pe.edu.vallegrande.vgmsfleetmaintenance.application.dto.response.AuditLog
 import pe.edu.vallegrande.vgmsfleetmaintenance.application.mapper.AuditLogMapper;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.exception.DomainException;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrder;
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.in.MaintenanceOrderAuditUseCase;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.out.AuditLogRepositoryPort;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.out.AuthClientPort;
 import reactor.core.publisher.Mono;
@@ -21,7 +22,7 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class MaintenanceOrderAuditSupport {
+public class MaintenanceOrderAuditService implements MaintenanceOrderAuditUseCase {
 
     public static final String ACTION_CREATE = "CREATE";
     public static final String ACTION_UPDATE = "UPDATE";

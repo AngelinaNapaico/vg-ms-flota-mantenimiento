@@ -8,6 +8,8 @@ import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrder;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.TechnicalDischargeReport;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.WorkshopDetail;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.in.MaintenanceOrderUseCase;
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.in.MaintenanceOrderAccessUseCase;
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.in.MaintenanceOrderAuditUseCase;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.out.AuditLogRepositoryPort;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.out.AuthClientPort;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.out.MaintenanceOrderRepositoryPort;
@@ -27,8 +29,8 @@ import java.util.function.Consumer;
 
 /**
  * Use case orchestrator for fleet maintenance orders.
- * Delegates authorization policy to MaintenanceOrderAccessSupport and durable
- * audit recording to MaintenanceOrderAuditSupport.
+ * Delegates authorization policy to MaintenanceOrderAccessService and durable
+ * audit recording to MaintenanceOrderAuditService.
  */
 @Slf4j
 @Service
@@ -45,15 +47,15 @@ public class MaintenanceOrderService implements MaintenanceOrderUseCase {
 
     private final MaintenanceOrderRepositoryPort repositoryPort;
     private final ResourceClientPort resourceClientPort;
-    private final MaintenanceOrderAccessSupport accessSupport;
-    private final MaintenanceOrderAuditSupport auditSupport;
+    private final MaintenanceOrderAccessUseCase accessSupport;
+    private final MaintenanceOrderAuditUseCase auditSupport;
 
     @Autowired
     public MaintenanceOrderService(
             MaintenanceOrderRepositoryPort repositoryPort,
             ResourceClientPort resourceClientPort,
-            MaintenanceOrderAccessSupport accessSupport,
-            MaintenanceOrderAuditSupport auditSupport) {
+            MaintenanceOrderAccessUseCase accessSupport,
+            MaintenanceOrderAuditUseCase auditSupport) {
         this.repositoryPort = repositoryPort;
         this.resourceClientPort = resourceClientPort;
         this.accessSupport = accessSupport;
@@ -68,8 +70,8 @@ public class MaintenanceOrderService implements MaintenanceOrderUseCase {
         this(
                 repositoryPort,
                 resourceClientPort,
-                new MaintenanceOrderAccessSupport(authClientPort, repositoryPort),
-                new MaintenanceOrderAuditSupport(auditLogRepositoryPort, authClientPort));
+                new MaintenanceOrderAccessService(authClientPort, repositoryPort),
+                new MaintenanceOrderAuditService(auditLogRepositoryPort, authClientPort));
     }
 
     @Override
@@ -180,25 +182,25 @@ public class MaintenanceOrderService implements MaintenanceOrderUseCase {
     @Override
     public Mono<MaintenanceOrder> update(String id, OrderUpdateDetails updateDetails) {
         log.info("Updating editable fields for maintenance order");
-        return executeStateMutation(id, MaintenanceOrderAuditSupport.ACTION_UPDATE,
+        return executeStateMutation(id, MaintenanceOrderAuditService.ACTION_UPDATE,
                 order -> order.updateDetails(updateDetails));
     }
 
     @Override
     public Mono<MaintenanceOrder> assignWorkshop(String id, WorkshopDetail workshop) {
-        return executeStateMutation(id, MaintenanceOrderAuditSupport.ACTION_ASSIGN_WORKSHOP,
+        return executeStateMutation(id, MaintenanceOrderAuditService.ACTION_ASSIGN_WORKSHOP,
                 order -> order.assignWorkshop(workshop));
     }
 
     @Override
     public Mono<MaintenanceOrder> startRepair(String id) {
-        return executeStateMutation(id, MaintenanceOrderAuditSupport.ACTION_START_REPAIR,
+        return executeStateMutation(id, MaintenanceOrderAuditService.ACTION_START_REPAIR,
                 MaintenanceOrder::startRepair);
     }
 
     @Override
     public Mono<MaintenanceOrder> passToQualityControl(String id) {
-        return executeStateMutation(id, MaintenanceOrderAuditSupport.ACTION_QUALITY_CONTROL,
+        return executeStateMutation(id, MaintenanceOrderAuditService.ACTION_QUALITY_CONTROL,
                 MaintenanceOrder::passToQualityControl);
     }
 
@@ -215,7 +217,7 @@ public class MaintenanceOrderService implements MaintenanceOrderUseCase {
         log.info("Issuing technical discharge for maintenance order");
         return executeExternalSyncMutation(
                 id,
-                MaintenanceOrderAuditSupport.ACTION_TECHNICAL_DISCHARGE,
+                MaintenanceOrderAuditService.ACTION_TECHNICAL_DISCHARGE,
                 token,
                 (order, actor) -> order.issueTechnicalDischarge(dischargeReport, actor));
     }
@@ -230,7 +232,7 @@ public class MaintenanceOrderService implements MaintenanceOrderUseCase {
         log.info("Canceling maintenance order");
         return executeExternalSyncMutation(
                 id,
-                MaintenanceOrderAuditSupport.ACTION_CANCEL,
+                MaintenanceOrderAuditService.ACTION_CANCEL,
                 token,
                 (order, actor) -> order.cancel(reason));
     }
@@ -254,7 +256,7 @@ public class MaintenanceOrderService implements MaintenanceOrderUseCase {
                     return notifyResourceDisabled(order.getResourceId(), token)
                             .then(Mono.defer(() -> repositoryPort.save(order)))
                             .flatMap(saved -> auditSupport.recordSuccess(
-                                    MaintenanceOrderAuditSupport.ACTION_CREATE, saved, actor, correlationId));
+                                    MaintenanceOrderAuditService.ACTION_CREATE, saved, actor, correlationId));
                 });
     }
 

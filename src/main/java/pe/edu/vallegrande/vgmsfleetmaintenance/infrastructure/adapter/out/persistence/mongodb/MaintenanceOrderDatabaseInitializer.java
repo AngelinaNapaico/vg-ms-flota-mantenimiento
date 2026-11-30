@@ -14,7 +14,7 @@ import org.springframework.data.mongodb.core.index.Index;
 import org.springframework.data.mongodb.core.schema.MongoJsonSchema;
 import org.springframework.data.mongodb.core.validation.Validator;
 import org.springframework.stereotype.Component;
-import pe.edu.vallegrande.vgmsfleetmaintenance.application.usecase.MaintenanceOrderAuditSupport;
+import pe.edu.vallegrande.vgmsfleetmaintenance.application.usecase.MaintenanceOrderAuditService;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.OrderValidationLimits;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.WorkshopDetail;
 import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.exception.custom.SchemaInitializationException;
@@ -149,8 +149,8 @@ public class MaintenanceOrderDatabaseInitializer {
                 .append("actor", requiredStringProp())
                 .append("tenant", requiredStringProp())
                 .append("result", new Document("bsonType", "string").append("enum", List.of(
-                        MaintenanceOrderAuditSupport.RESULT_SUCCESS,
-                        MaintenanceOrderAuditSupport.RESULT_FAILED)))
+                        MaintenanceOrderAuditService.RESULT_SUCCESS,
+                        MaintenanceOrderAuditService.RESULT_FAILED)))
                 .append("correlationId", requiredStringProp())
                 .append("errorDetails", nullableStringProp());
 

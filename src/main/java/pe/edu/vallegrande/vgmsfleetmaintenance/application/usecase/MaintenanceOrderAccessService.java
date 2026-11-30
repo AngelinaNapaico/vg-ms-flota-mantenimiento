@@ -5,6 +5,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Component;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.exception.DomainException;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrder;
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.in.MaintenanceOrderAccessUseCase;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.out.AuthClientPort;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.out.MaintenanceOrderRepositoryPort;
 import reactor.core.publisher.Mono;
@@ -17,7 +18,7 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 @Component
 @RequiredArgsConstructor
-public class MaintenanceOrderAccessSupport {
+public class MaintenanceOrderAccessService implements MaintenanceOrderAccessUseCase {
 
     private static final String ANONYMOUS_ACTOR = "ANONYMOUS";
     private static final String ORDER_NOT_FOUND_MESSAGE = "Requested maintenance order was not found";
