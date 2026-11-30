@@ -4,6 +4,7 @@ import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrderFall
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Component;
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.exception.ConcealedAccessDeniedException;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.exception.DomainException;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrder;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.in.MaintenanceOrderAccessUseCase;
@@ -113,7 +114,7 @@ public class MaintenanceOrderAccessService implements MaintenanceOrderAccessUseC
                     }
                     return resolveCurrentActor().flatMap(actor -> isOwnedByActor(order, actor)
                             ? Mono.just(order)
-                            : Mono.error(DomainException.notFound(ORDER_NOT_FOUND_MESSAGE)));
+                            : Mono.error(new ConcealedAccessDeniedException(ORDER_NOT_FOUND_MESSAGE)));
                 });
     }
 

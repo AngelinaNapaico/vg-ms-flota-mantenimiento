@@ -17,7 +17,7 @@ public class DomainException extends RuntimeException {
         this.notFound = false;
     }
 
-    private DomainException(String message, boolean notFound) {
+    protected DomainException(String message, boolean notFound) {
         super(message);
         this.notFound = notFound;
     }

@@ -19,6 +19,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.exception.ConcealedAccessDeniedException;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.exception.DomainException;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrder;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.out.AuthClientPort;
@@ -62,7 +63,7 @@ class MaintenanceOrderAccessOwnershipPrivacyTest {
 
         StepVerifier.create(accessService.loadAuthorizedOrderForMutation("order-1", new AtomicReference<>()))
                 .expectErrorSatisfies(error -> {
-                    assertEquals(DomainException.class, error.getClass());
+                    assertEquals(ConcealedAccessDeniedException.class, error.getClass());
                     DomainException notFound = (DomainException) error;
                     assertEquals(NOT_FOUND_MESSAGE, notFound.getMessage());
                     assertTrue(notFound.isNotFound());

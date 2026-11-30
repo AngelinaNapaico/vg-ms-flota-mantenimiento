@@ -560,7 +560,7 @@ class MaintenanceOrderServiceTest {
         verify(auditLogRepositoryPort, times(1)).recordAudit(
                 eq("UPDATE"), eq("order-other-user"), eq("RESOURCE_UNAVAILABLE"), eq("test-user"),
                 eq("ent-policia"), eq("FAILED"), argThat(id -> id != null && !id.isBlank()),
-                eq("DomainException"));
+                eq("ConcealedAccessDeniedException"));
     }
 
     @Test
