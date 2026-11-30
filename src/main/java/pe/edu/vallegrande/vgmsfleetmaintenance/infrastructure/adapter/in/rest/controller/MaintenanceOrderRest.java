@@ -4,6 +4,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -60,8 +62,8 @@ public class MaintenanceOrderRest {
         @PreAuthorize(RoleConstants.READ_ROLES)
         @Operation(summary = "List maintenance orders with bounded pagination")
         public Mono<ResponseEntity<ApiResponse<PageResponse<MaintenanceOrderResponse>>>> getAll(
-                        @RequestParam(defaultValue = PageRequest.DEFAULT_PAGE_PARAM) int page,
-                        @RequestParam(defaultValue = PageRequest.DEFAULT_SIZE_PARAM) int size) {
+                        @RequestParam(defaultValue = PageRequest.DEFAULT_PAGE_PARAM) @Min(0) int page,
+                        @RequestParam(defaultValue = PageRequest.DEFAULT_SIZE_PARAM) @Min(1) @Max(PageRequest.MAX_SIZE) int size) {
                 return toPagedOkResponse(
                                 useCase.findAll(PageRequest.of(page, size))
                                                 .map(result -> PageResponse.from(result,
@@ -97,8 +99,8 @@ public class MaintenanceOrderRest {
         @Operation(summary = "List maintenance history of an operational resource")
         public Mono<ResponseEntity<ApiResponse<PageResponse<MaintenanceOrderResponse>>>> getByResource(
                         @Parameter(description = "Operational resource ID") @PathVariable @NotBlank @Size(min = 1, max = PATH_ID_MAX_LENGTH) @Pattern(regexp = PATH_ID_PATTERN, message = "Invalid resource ID format") String resourceId,
-                        @RequestParam(defaultValue = PageRequest.DEFAULT_PAGE_PARAM) int page,
-                        @RequestParam(defaultValue = PageRequest.DEFAULT_SIZE_PARAM) int size) {
+                        @RequestParam(defaultValue = PageRequest.DEFAULT_PAGE_PARAM) @Min(0) int page,
+                        @RequestParam(defaultValue = PageRequest.DEFAULT_SIZE_PARAM) @Min(1) @Max(PageRequest.MAX_SIZE) int size) {
                 return toPagedOkResponse(
                                 useCase.findByResource(resourceId, PageRequest.of(page, size))
                                                 .map(result -> PageResponse.from(result,
@@ -111,8 +113,8 @@ public class MaintenanceOrderRest {
         @Operation(summary = "List orders belonging to an entity")
         public Mono<ResponseEntity<ApiResponse<PageResponse<MaintenanceOrderResponse>>>> getByEntity(
                         @Parameter(description = "Entity ID") @PathVariable @NotBlank @Size(min = 1, max = PATH_ID_MAX_LENGTH) @Pattern(regexp = PATH_ID_PATTERN, message = "Invalid entity ID format") String entityId,
-                        @RequestParam(defaultValue = PageRequest.DEFAULT_PAGE_PARAM) int page,
-                        @RequestParam(defaultValue = PageRequest.DEFAULT_SIZE_PARAM) int size) {
+                        @RequestParam(defaultValue = PageRequest.DEFAULT_PAGE_PARAM) @Min(0) int page,
+                        @RequestParam(defaultValue = PageRequest.DEFAULT_SIZE_PARAM) @Min(1) @Max(PageRequest.MAX_SIZE) int size) {
                 return toPagedOkResponse(
                                 useCase.findByEntity(entityId, PageRequest.of(page, size))
                                                 .map(result -> PageResponse.from(result,
@@ -125,8 +127,8 @@ public class MaintenanceOrderRest {
         @Operation(summary = "List orders filtered by lifecycle status")
         public Mono<ResponseEntity<ApiResponse<PageResponse<MaintenanceOrderResponse>>>> getByStatus(
                         @Parameter(description = "Order lifecycle status") @PathVariable OrderStatus status,
-                        @RequestParam(defaultValue = PageRequest.DEFAULT_PAGE_PARAM) int page,
-                        @RequestParam(defaultValue = PageRequest.DEFAULT_SIZE_PARAM) int size) {
+                        @RequestParam(defaultValue = PageRequest.DEFAULT_PAGE_PARAM) @Min(0) int page,
+                        @RequestParam(defaultValue = PageRequest.DEFAULT_SIZE_PARAM) @Min(1) @Max(PageRequest.MAX_SIZE) int size) {
                 return toPagedOkResponse(
                                 useCase.findByStatus(status, PageRequest.of(page, size))
                                                 .map(result -> PageResponse.from(result,

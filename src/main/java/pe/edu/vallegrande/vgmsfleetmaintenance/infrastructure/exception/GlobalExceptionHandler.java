@@ -1,5 +1,6 @@
 package pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.exception;
 
+import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.support.WebExchangeBindException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.server.ServerWebExchange;
 import org.springframework.web.server.ServerWebInputException;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import pe.edu.vallegrande.vgmsfleetmaintenance.application.mapper.FieldNameMapper;
 import pe.edu.vallegrande.vgmsfleetmaintenance.application.mapper.ValidationMessageMapper;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.exception.DomainException;
@@ -47,6 +49,39 @@ public class GlobalExceptionHandler {
                 "Unprocessable Entity",
                 "Validation constraints failed",
                 fieldErrors);
+        return Mono.just(ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(body));
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public Mono<ResponseEntity<ApiResponse<Void>>> handleConstraintViolation(ConstraintViolationException ex) {
+        Map<String, String> errors = new HashMap<>();
+        ex.getConstraintViolations().forEach(violation -> {
+            String path = violation.getPropertyPath().toString();
+            String field = path.contains(".") ? path.substring(path.lastIndexOf('.') + 1) : path;
+            errors.putIfAbsent(field, violation.getMessage());
+        });
+        return validationResponse(ex, errors);
+    }
+
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public Mono<ResponseEntity<ApiResponse<Void>>> handleMethodValidation(HandlerMethodValidationException ex) {
+        Map<String, String> errors = new HashMap<>();
+        ex.getParameterValidationResults().forEach(result -> result.getResolvableErrors().forEach(error -> {
+            String parameter = result.getMethodParameter().getParameterName();
+            errors.putIfAbsent(parameter != null ? parameter : "parameter", error.getDefaultMessage());
+        }));
+        ex.getCrossParameterValidationResults().forEach(error ->
+                errors.putIfAbsent("parameters", error.getDefaultMessage()));
+        return validationResponse(ex, errors);
+    }
+
+    private Mono<ResponseEntity<ApiResponse<Void>>> validationResponse(Exception ex, Map<String, String> errors) {
+        log.warn("Method validation error - type: {}, errorCount: {}", ex.getClass().getSimpleName(), errors.size());
+        ApiResponse<Void> body = ApiResponse.validationError(
+                HttpStatus.UNPROCESSABLE_ENTITY,
+                "Unprocessable Entity",
+                "Validation constraints failed",
+                errors);
         return Mono.just(ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(body));
     }
 
