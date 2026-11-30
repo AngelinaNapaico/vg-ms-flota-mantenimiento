@@ -1,5 +1,6 @@
 package pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.out.client.auth;
 
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrderFallbackConstants;
 import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.stereotype.Component;
@@ -19,7 +20,7 @@ public class AuthClientAdapter implements AuthClientPort {
     public Mono<String> getCurrentUsername() {
         return resolveAuthenticatedUser()
                 .map(AuthUserDTO::username)
-                .defaultIfEmpty("ANONYMOUS");
+                .defaultIfEmpty(MaintenanceOrderFallbackConstants.ANONYMOUS_ACTOR);
     }
 
     @Override

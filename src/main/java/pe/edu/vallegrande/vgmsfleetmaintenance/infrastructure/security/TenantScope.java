@@ -1,5 +1,6 @@
 package pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.security;
 
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrderFallbackConstants;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -35,7 +36,7 @@ public record TenantScope(boolean all, String municipalityId, String entityId, S
             RoleConstants.ANALISTA_ENTIDAD);
 
     public TenantScope(boolean all, String municipalityId, String entityId, Set<String> roles) {
-        this(all, municipalityId, entityId, "ANONYMOUS", roles);
+        this(all, municipalityId, entityId, MaintenanceOrderFallbackConstants.ANONYMOUS_ACTOR, roles);
     }
 
     public static Mono<TenantScope> current() {
@@ -48,7 +49,7 @@ public record TenantScope(boolean all, String municipalityId, String entityId, S
 
     public static TenantScope from(Authentication auth) {
         if (auth == null) {
-            return new TenantScope(false, null, null, "ANONYMOUS", Set.of());
+            return new TenantScope(false, null, null, MaintenanceOrderFallbackConstants.ANONYMOUS_ACTOR, Set.of());
         }
         Set<String> roles = auth.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
@@ -68,7 +69,7 @@ public record TenantScope(boolean all, String municipalityId, String entityId, S
             actor = auth.getName();
         }
         if (actor == null || actor.isBlank()) {
-            actor = "ANONYMOUS";
+            actor = MaintenanceOrderFallbackConstants.ANONYMOUS_ACTOR;
         }
 
         return new TenantScope(isGlobalAdmin, text(claims.get("mid")), text(claims.get("eid")), actor, roles);
@@ -107,7 +108,7 @@ public record TenantScope(boolean all, String municipalityId, String entityId, S
         }
         return actor != null
                 && !actor.isBlank()
-                && !"ANONYMOUS".equals(actor)
+                && !MaintenanceOrderFallbackConstants.ANONYMOUS_ACTOR.equals(actor)
                 && orderOwnerActor != null
                 && actor.equals(orderOwnerActor.trim());
     }

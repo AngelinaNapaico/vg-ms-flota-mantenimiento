@@ -1,5 +1,6 @@
 package pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.out.client.auth.mapper;
 
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrderFallbackConstants;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -17,7 +18,6 @@ import java.util.stream.Collectors;
  */
 public final class AuthUserMapper {
 
-    private static final String ANONYMOUS_USER = "ANONYMOUS";
     private static final String ROLE_PREFIX = "ROLE_";
     private static final Set<String> ENTITY_WIDE_ROLES = Set.of(
             RoleConstants.SUPER_ADMIN,
@@ -32,7 +32,7 @@ public final class AuthUserMapper {
 
     public static AuthUserDTO fromAuthentication(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
-            return new AuthUserDTO(ANONYMOUS_USER, null, false, false);
+            return new AuthUserDTO(MaintenanceOrderFallbackConstants.ANONYMOUS_ACTOR, null, false, false);
         }
 
         Map<String, Object> claims = extractClaims(authentication);
@@ -70,7 +70,7 @@ public final class AuthUserMapper {
             return subject;
         }
         String principalName = normalizeClaim(authentication.getName());
-        return principalName != null ? principalName : ANONYMOUS_USER;
+        return principalName != null ? principalName : MaintenanceOrderFallbackConstants.ANONYMOUS_ACTOR;
     }
 
     private static Set<String> extractNormalizedRoles(Authentication authentication) {

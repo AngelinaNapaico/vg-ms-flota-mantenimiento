@@ -1,5 +1,6 @@
 package pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.exception.custom;
 
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrderFallbackConstants;
 /**
  * Technical exception thrown when an external upstream dependency fails or is unavailable.
  * Carries sanitized operational metadata without propagating raw HTTP client exceptions.
@@ -11,7 +12,7 @@ public class UpstreamServiceException extends RuntimeException {
     private final String technicalCause;
 
     public UpstreamServiceException(String message) {
-        this(message, "UNKNOWN", null, "UNKNOWN");
+        this(message, MaintenanceOrderFallbackConstants.UNKNOWN_VALUE, null, MaintenanceOrderFallbackConstants.UNKNOWN_VALUE);
     }
 
     public UpstreamServiceException(
@@ -20,9 +21,9 @@ public class UpstreamServiceException extends RuntimeException {
             Integer upstreamStatus,
             String technicalCause) {
         super(message);
-        this.operation = operation != null && !operation.isBlank() ? operation : "UNKNOWN";
+        this.operation = operation != null && !operation.isBlank() ? operation : MaintenanceOrderFallbackConstants.UNKNOWN_VALUE;
         this.upstreamStatus = upstreamStatus;
-        this.technicalCause = technicalCause != null && !technicalCause.isBlank() ? technicalCause : "UNKNOWN";
+        this.technicalCause = technicalCause != null && !technicalCause.isBlank() ? technicalCause : MaintenanceOrderFallbackConstants.UNKNOWN_VALUE;
     }
 
     public String getOperation() {

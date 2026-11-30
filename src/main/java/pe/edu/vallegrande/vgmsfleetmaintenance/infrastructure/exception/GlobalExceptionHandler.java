@@ -1,5 +1,6 @@
 package pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.exception;
 
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrderFallbackConstants;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -202,14 +203,14 @@ public class GlobalExceptionHandler {
 
     private String resolveMethod(ServerWebExchange exchange) {
         if (exchange == null || exchange.getRequest().getMethod() == null) {
-            return "UNKNOWN";
+            return MaintenanceOrderFallbackConstants.UNKNOWN_VALUE;
         }
         return exchange.getRequest().getMethod().name();
     }
 
     private String resolveSanitizedPath(ServerWebExchange exchange) {
         if (exchange == null) {
-            return "UNKNOWN";
+            return MaintenanceOrderFallbackConstants.UNKNOWN_VALUE;
         }
         String sanitized = exchange.getRequest().getPath().value().replaceAll("[\\r\\n\\t]", "_");
         return sanitized.length() > MAX_SANITIZED_PATH_LENGTH

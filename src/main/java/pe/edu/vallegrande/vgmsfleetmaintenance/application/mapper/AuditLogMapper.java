@@ -1,5 +1,6 @@
 package pe.edu.vallegrande.vgmsfleetmaintenance.application.mapper;
 
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrderFallbackConstants;
 import pe.edu.vallegrande.vgmsfleetmaintenance.application.dto.request.RecordAuditLogRequest;
 import pe.edu.vallegrande.vgmsfleetmaintenance.application.dto.response.AuditLogResponse;
 
@@ -26,12 +27,12 @@ public final class AuditLogMapper {
             Throwable error) {
         String sanitizedErrorType = error != null ? error.getClass().getSimpleName() : "NONE";
         return new RecordAuditLogRequest(
-                action != null && !action.isBlank() ? action : "UNKNOWN",
+                action != null && !action.isBlank() ? action : MaintenanceOrderFallbackConstants.UNKNOWN_VALUE,
                 orderCode != null && !orderCode.isBlank() ? orderCode : "N/A",
                 resourceId != null && !resourceId.isBlank() ? resourceId : "N/A",
-                actor != null && !actor.isBlank() ? actor : "ANONYMOUS",
+                actor != null && !actor.isBlank() ? actor : MaintenanceOrderFallbackConstants.ANONYMOUS_ACTOR,
                 tenant != null && !tenant.isBlank() ? tenant : "N/A",
-                result != null && !result.isBlank() ? result : "UNKNOWN",
+                result != null && !result.isBlank() ? result : MaintenanceOrderFallbackConstants.UNKNOWN_VALUE,
                 correlationId != null && !correlationId.isBlank() ? correlationId : UUID.randomUUID().toString(),
                 sanitizedErrorType);
     }

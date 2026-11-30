@@ -1,5 +1,6 @@
 package pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.out.client.resource;
 
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrderFallbackConstants;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -201,7 +202,7 @@ public class ResourceClientAdapter implements ResourceClientPort {
 
     private String resolveRootCauseType(Throwable err) {
         if (err == null) {
-            return "UNKNOWN";
+            return MaintenanceOrderFallbackConstants.UNKNOWN_VALUE;
         }
         Throwable cursor = err;
         int depth = 0;

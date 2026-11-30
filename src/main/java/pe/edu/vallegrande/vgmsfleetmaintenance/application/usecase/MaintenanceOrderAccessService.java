@@ -1,5 +1,6 @@
 package pe.edu.vallegrande.vgmsfleetmaintenance.application.usecase;
 
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrderFallbackConstants;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Component;
@@ -20,7 +21,6 @@ import java.util.concurrent.atomic.AtomicReference;
 @RequiredArgsConstructor
 public class MaintenanceOrderAccessService implements MaintenanceOrderAccessUseCase {
 
-    private static final String ANONYMOUS_ACTOR = "ANONYMOUS";
     private static final String ORDER_NOT_FOUND_MESSAGE = "Requested maintenance order was not found";
 
     private final AuthClientPort authClientPort;
@@ -35,7 +35,7 @@ public class MaintenanceOrderAccessService implements MaintenanceOrderAccessUseC
     }
 
     public Mono<String> resolveCurrentActor() {
-        return authClientPort.getCurrentUsername().defaultIfEmpty(ANONYMOUS_ACTOR);
+        return authClientPort.getCurrentUsername().defaultIfEmpty(MaintenanceOrderFallbackConstants.ANONYMOUS_ACTOR);
     }
 
     public Mono<String> resolveOptionalOwnerFilter() {
@@ -83,7 +83,7 @@ public class MaintenanceOrderAccessService implements MaintenanceOrderAccessUseC
     }
 
     public boolean isOwnedByActor(MaintenanceOrder order, String actor) {
-        if (order == null || actor == null || actor.isBlank() || ANONYMOUS_ACTOR.equals(actor)) {
+        if (order == null || actor == null || actor.isBlank() || MaintenanceOrderFallbackConstants.ANONYMOUS_ACTOR.equals(actor)) {
             return false;
         }
         String owner = order.getReportedByDni();
