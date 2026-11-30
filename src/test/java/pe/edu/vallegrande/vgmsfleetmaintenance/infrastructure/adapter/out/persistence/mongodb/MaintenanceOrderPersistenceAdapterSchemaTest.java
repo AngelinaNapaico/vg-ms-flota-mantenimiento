@@ -1,5 +1,7 @@
 package pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.out.persistence.mongodb;
 
+import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.config.MaintenanceOrderSchemaPersistenceAdapter;
+
 import org.bson.Document;
 import org.junit.jupiter.api.Test;
 
@@ -12,7 +14,7 @@ class MaintenanceOrderPersistenceAdapterSchemaTest {
 
     @Test
     void serializedMaintenanceOrderCostSchemaKeepsMaximumAsTheSameDouble() throws Exception {
-        Method decimalCostProp = MaintenanceOrderDatabaseInitializer.class.getDeclaredMethod("decimalCostProp");
+        Method decimalCostProp = MaintenanceOrderSchemaPersistenceAdapter.class.getDeclaredMethod("decimalCostProp");
         decimalCostProp.setAccessible(true);
 
         Document schema = (Document) decimalCostProp.invoke(null);

@@ -1,4 +1,4 @@
-package pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.out.persistence.mongodb;
+package pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.config;
 
 import lombok.extern.slf4j.Slf4j;
 import org.bson.Document;
@@ -18,6 +18,7 @@ import pe.edu.vallegrande.vgmsfleetmaintenance.application.usecase.MaintenanceOr
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.OrderValidationLimits;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.WorkshopDetail;
 import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.exception.custom.SchemaInitializationException;
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.out.MaintenanceOrderSchemaPort;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -27,7 +28,7 @@ import java.util.List;
  */
 @Slf4j
 @Component
-public class MaintenanceOrderDatabaseInitializer {
+public class MaintenanceOrderSchemaPersistenceAdapter implements MaintenanceOrderSchemaPort {
 
     public static final String MAINTENANCE_ORDERS_COLLECTION = "maintenance_orders";
     public static final String MAINTENANCE_ORDER_AUDITS_COLLECTION = "maintenance_order_audits";
@@ -35,7 +36,7 @@ public class MaintenanceOrderDatabaseInitializer {
     private final ReactiveMongoTemplate mongoTemplate;
 
     @Autowired
-    public MaintenanceOrderDatabaseInitializer(ReactiveMongoTemplate mongoTemplate) {
+    public MaintenanceOrderSchemaPersistenceAdapter(ReactiveMongoTemplate mongoTemplate) {
         this.mongoTemplate = mongoTemplate;
         disableTypeDiscriminator(mongoTemplate);
     }
@@ -52,7 +53,7 @@ public class MaintenanceOrderDatabaseInitializer {
                 .onErrorMap(err -> new SchemaInitializationException());
     }
 
-    Mono<Void> initializeDatabase() {
+    public Mono<Void> initializeDatabase() {
         if (mongoTemplate == null) {
             return Mono.empty();
         }

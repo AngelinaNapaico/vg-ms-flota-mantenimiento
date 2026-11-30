@@ -1,5 +1,7 @@
 package pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.out.persistence.mongodb;
 
+import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.config.MaintenanceOrderSchemaPersistenceAdapter;
+
 import org.bson.Document;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.SpringApplication;
@@ -31,7 +33,7 @@ import static org.mockito.Mockito.when;
 import java.time.Duration;
 
 @ExtendWith(OutputCaptureExtension.class)
-class MaintenanceOrderDatabaseInitializerTest {
+class MaintenanceOrderSchemaPersistenceAdapterTest {
 
     private static final String FAKE_CONNECTION_STRING = "mongodb://fake-user:fake-password@fake-host:27017/private-db";
 
@@ -55,17 +57,17 @@ class MaintenanceOrderDatabaseInitializerTest {
         ReactiveIndexOperations indexOperations = mock(ReactiveIndexOperations.class);
         when(mongoTemplate.collectionExists(anyString())).thenReturn(Mono.just(true));
         when(mongoTemplate.executeCommand(any(Document.class))).thenReturn(Mono.just(new Document("ok", 1)));
-        when(mongoTemplate.indexOps(MaintenanceOrderDatabaseInitializer.MAINTENANCE_ORDER_AUDITS_COLLECTION))
+        when(mongoTemplate.indexOps(MaintenanceOrderSchemaPersistenceAdapter.MAINTENANCE_ORDER_AUDITS_COLLECTION))
                 .thenReturn(indexOperations);
         when(indexOperations.ensureIndex(any(Index.class))).thenReturn(Mono.just("index-name"));
-        MaintenanceOrderDatabaseInitializer initializer = new MaintenanceOrderDatabaseInitializer(mongoTemplate);
+        MaintenanceOrderSchemaPersistenceAdapter initializer = new MaintenanceOrderSchemaPersistenceAdapter(mongoTemplate);
 
         StepVerifier.create(initializer.initializeDatabase()).verifyComplete();
 
-        verify(mongoTemplate).collectionExists(MaintenanceOrderDatabaseInitializer.MAINTENANCE_ORDERS_COLLECTION);
-        verify(mongoTemplate).collectionExists(MaintenanceOrderDatabaseInitializer.MAINTENANCE_ORDER_AUDITS_COLLECTION);
+        verify(mongoTemplate).collectionExists(MaintenanceOrderSchemaPersistenceAdapter.MAINTENANCE_ORDERS_COLLECTION);
+        verify(mongoTemplate).collectionExists(MaintenanceOrderSchemaPersistenceAdapter.MAINTENANCE_ORDER_AUDITS_COLLECTION);
         verify(mongoTemplate, times(2)).executeCommand(any(Document.class));
-        verify(mongoTemplate).indexOps(MaintenanceOrderDatabaseInitializer.MAINTENANCE_ORDER_AUDITS_COLLECTION);
+        verify(mongoTemplate).indexOps(MaintenanceOrderSchemaPersistenceAdapter.MAINTENANCE_ORDER_AUDITS_COLLECTION);
         verify(indexOperations, times(3)).ensureIndex(any(Index.class));
     }
 
@@ -74,7 +76,7 @@ class MaintenanceOrderDatabaseInitializerTest {
         ReactiveMongoTemplate mongoTemplate = mock(ReactiveMongoTemplate.class);
         when(mongoTemplate.collectionExists(anyString()))
                 .thenReturn(Mono.error(new IllegalStateException(FAKE_CONNECTION_STRING)));
-        MaintenanceOrderDatabaseInitializer initializer = new MaintenanceOrderDatabaseInitializer(mongoTemplate);
+        MaintenanceOrderSchemaPersistenceAdapter initializer = new MaintenanceOrderSchemaPersistenceAdapter(mongoTemplate);
 
         StepVerifier.create(initializer.verifyDatabaseSchemaOnStartup())
                 .expectErrorSatisfies(error -> {
@@ -93,8 +95,8 @@ class MaintenanceOrderDatabaseInitializerTest {
                 .thenReturn(Mono.error(new IllegalStateException(FAKE_CONNECTION_STRING)));
         try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
             context.registerBean(ReactiveMongoTemplate.class, () -> mongoTemplate);
-            context.registerBean(MaintenanceOrderDatabaseInitializer.class,
-                    () -> new MaintenanceOrderDatabaseInitializer(mongoTemplate));
+            context.registerBean(MaintenanceOrderSchemaPersistenceAdapter.class,
+                    () -> new MaintenanceOrderSchemaPersistenceAdapter(mongoTemplate));
             context.refresh();
 
             context.publishEvent(new ApplicationReadyEvent(new SpringApplication(), new String[0], context,
