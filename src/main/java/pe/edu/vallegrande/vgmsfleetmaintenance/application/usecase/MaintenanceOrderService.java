@@ -1,7 +1,6 @@
 package pe.edu.vallegrande.vgmsfleetmaintenance.application.usecase;
 
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.exception.DomainException;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrder;
@@ -10,8 +9,6 @@ import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.WorkshopDetail;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.in.MaintenanceOrderUseCase;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.in.MaintenanceOrderAccessUseCase;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.in.MaintenanceOrderAuditUseCase;
-import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.out.AuditLogRepositoryPort;
-import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.out.AuthClientPort;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.out.MaintenanceOrderRepositoryPort;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.out.ResourceClientPort;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.vo.OrderStatus;
@@ -50,7 +47,6 @@ public class MaintenanceOrderService implements MaintenanceOrderUseCase {
     private final MaintenanceOrderAccessUseCase accessSupport;
     private final MaintenanceOrderAuditUseCase auditSupport;
 
-    @Autowired
     public MaintenanceOrderService(
             MaintenanceOrderRepositoryPort repositoryPort,
             ResourceClientPort resourceClientPort,
@@ -60,18 +56,6 @@ public class MaintenanceOrderService implements MaintenanceOrderUseCase {
         this.resourceClientPort = resourceClientPort;
         this.accessSupport = accessSupport;
         this.auditSupport = auditSupport;
-    }
-
-    public MaintenanceOrderService(
-            MaintenanceOrderRepositoryPort repositoryPort,
-            ResourceClientPort resourceClientPort,
-            AuthClientPort authClientPort,
-            AuditLogRepositoryPort auditLogRepositoryPort) {
-        this(
-                repositoryPort,
-                resourceClientPort,
-                new MaintenanceOrderAccessService(authClientPort, repositoryPort),
-                new MaintenanceOrderAuditService(auditLogRepositoryPort, authClientPort));
     }
 
     @Override

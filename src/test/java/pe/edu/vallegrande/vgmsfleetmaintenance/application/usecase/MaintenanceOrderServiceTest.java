@@ -55,8 +55,8 @@ class MaintenanceOrderServiceTest {
         useCase = new MaintenanceOrderService(
                 repositoryPort,
                 resourceClientPort,
-                authClientPort,
-                auditLogRepositoryPort);
+                new MaintenanceOrderAccessService(authClientPort, repositoryPort),
+                new MaintenanceOrderAuditService(auditLogRepositoryPort, authClientPort));
 
         lenient().when(authClientPort.getCurrentUsername()).thenReturn(Mono.just("test-user"));
         lenient().when(authClientPort.getCurrentEntityId()).thenReturn(Mono.just("ent-policia"));
