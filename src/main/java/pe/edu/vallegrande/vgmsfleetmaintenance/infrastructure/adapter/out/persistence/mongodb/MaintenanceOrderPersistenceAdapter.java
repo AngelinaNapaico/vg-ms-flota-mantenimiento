@@ -86,7 +86,7 @@ public class MaintenanceOrderPersistenceAdapter implements MaintenanceOrderRepos
             }
             if (scope.all()) {
                 return buildPageResult(
-                        repository.findAllBy(pageable).filter(doc -> canRead(scope, doc)),
+                        repository.findAllBy(pageable),
                         repository.count(),
                         effective);
             }
@@ -116,8 +116,14 @@ public class MaintenanceOrderPersistenceAdapter implements MaintenanceOrderRepos
             if (!scope.all()) {
                 return Mono.just(PageResult.empty(effective));
             }
+            if (scope.entityId() != null) {
+                return buildPageResult(
+                        repository.findByEntityIdAndResourceId(scope.entityId(), resourceId, pageable),
+                        repository.countByEntityIdAndResourceId(scope.entityId(), resourceId),
+                        effective);
+            }
             return buildPageResult(
-                    repository.findByResourceId(resourceId, pageable).filter(doc -> canRead(scope, doc)),
+                    repository.findByResourceId(resourceId, pageable),
                     repository.countByResourceId(resourceId),
                     effective);
         });
@@ -154,8 +160,14 @@ public class MaintenanceOrderPersistenceAdapter implements MaintenanceOrderRepos
             if (!scope.all()) {
                 return Mono.just(PageResult.empty(effective));
             }
+            if (scope.entityId() != null) {
+                return buildPageResult(
+                        repository.findByEntityIdAndOrderStatus(scope.entityId(), orderStatus, pageable),
+                        repository.countByEntityIdAndOrderStatus(scope.entityId(), orderStatus),
+                        effective);
+            }
             return buildPageResult(
-                    repository.findByOrderStatus(orderStatus, pageable).filter(doc -> canRead(scope, doc)),
+                    repository.findByOrderStatus(orderStatus, pageable),
                     repository.countByOrderStatus(orderStatus),
                     effective);
         });
@@ -214,7 +226,7 @@ public class MaintenanceOrderPersistenceAdapter implements MaintenanceOrderRepos
                     effective);
         }
         return buildPageResult(
-                repository.findByEntityId(entityId, pageable).filter(doc -> canRead(scope, doc)),
+                repository.findByEntityId(entityId, pageable),
                 repository.countByEntityId(entityId),
                 effective);
     }
