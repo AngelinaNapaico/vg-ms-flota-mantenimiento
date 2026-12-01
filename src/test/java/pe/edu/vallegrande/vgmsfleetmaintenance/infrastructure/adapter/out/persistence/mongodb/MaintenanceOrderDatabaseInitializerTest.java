@@ -1,7 +1,5 @@
 package pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.out.persistence.mongodb;
 
-import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.config.MaintenanceOrderSchemaPersistenceAdapter;
-
 import org.bson.Document;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.SpringApplication;

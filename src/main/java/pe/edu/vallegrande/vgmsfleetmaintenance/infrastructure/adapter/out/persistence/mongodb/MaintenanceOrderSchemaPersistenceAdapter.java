@@ -1,4 +1,4 @@
-package pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.config;
+package pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.out.persistence.mongodb;
 
 import lombok.extern.slf4j.Slf4j;
 import org.bson.Document;
@@ -18,7 +18,7 @@ import pe.edu.vallegrande.vgmsfleetmaintenance.application.usecase.MaintenanceOr
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.OrderValidationLimits;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.WorkshopDetail;
 import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.exception.custom.SchemaInitializationException;
-import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.out.MaintenanceOrderSchemaPort;
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.port.out.MaintenanceOrderSchemaRepositoryPort;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -28,7 +28,7 @@ import java.util.List;
  */
 @Slf4j
 @Component
-public class MaintenanceOrderSchemaPersistenceAdapter implements MaintenanceOrderSchemaPort {
+public class MaintenanceOrderSchemaPersistenceAdapter implements MaintenanceOrderSchemaRepositoryPort {
 
     public static final String MAINTENANCE_ORDERS_COLLECTION = "maintenance_orders";
     public static final String MAINTENANCE_ORDER_AUDITS_COLLECTION = "maintenance_order_audits";

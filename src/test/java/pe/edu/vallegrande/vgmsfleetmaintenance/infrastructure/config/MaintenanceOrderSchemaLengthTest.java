@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.bson.Document;
 import org.junit.jupiter.api.Test;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.OrderValidationLimits;
+import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.out.persistence.mongodb.MaintenanceOrderSchemaPersistenceAdapter;
 
 class MaintenanceOrderSchemaLengthTest {
 
