@@ -6,6 +6,9 @@ package pe.edu.vallegrande.vgmsfleetmaintenance.domain.exception;
  */
 public class DomainException extends RuntimeException {
 
+    public static final String ACTIVE_ORDER_CONFLICT_MESSAGE =
+            "Operational resource already has an active maintenance order";
+
     private final boolean notFound;
     private final boolean conflict;
 

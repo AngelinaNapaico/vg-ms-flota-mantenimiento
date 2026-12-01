@@ -255,9 +255,9 @@ public class MaintenanceOrderService implements MaintenanceOrderUseCase {
                 resourceId, effectiveTenant, TERMINAL_STATUSES)
                 .flatMap(existsActive -> {
                     if (Boolean.TRUE.equals(existsActive)) {
-                        log.warn("Operational resource already has an active maintenance order");
+                        log.warn(DomainException.ACTIVE_ORDER_CONFLICT_MESSAGE);
                         return Mono.error(DomainException.conflict(
-                                "Operational resource already has an active maintenance order"));
+                                DomainException.ACTIVE_ORDER_CONFLICT_MESSAGE));
                     }
                     return Mono.empty();
                 });

@@ -101,7 +101,7 @@ public class GlobalExceptionHandler {
             return Mono.just(buildResponse(
                     HttpStatus.CONFLICT,
                     "Conflict",
-                    "Operational resource already has an active maintenance order"));
+                    DomainException.ACTIVE_ORDER_CONFLICT_MESSAGE));
         }
         if (ex.isNotFound()) {
             return Mono.just(buildResponse(
