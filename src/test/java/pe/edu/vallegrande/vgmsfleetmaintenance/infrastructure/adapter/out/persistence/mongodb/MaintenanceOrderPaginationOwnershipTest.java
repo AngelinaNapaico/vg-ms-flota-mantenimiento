@@ -111,6 +111,29 @@ class MaintenanceOrderPaginationOwnershipTest {
                 "A-BOB-2");
     }
 
+    @Test
+    void globalRoleWithEntityClaimFiltersResourceBeforePagingAndCounting() {
+        List<MaintenanceOrderDocument> sameResourceAcrossTenants = List.of(
+                document("B-RESOURCE-1", "entity-B", BOB, "2026-10-08T00:00:00Z", "resource-shared"),
+                document("B-RESOURCE-2", "entity-B", BOB, "2026-10-07T00:00:00Z", "resource-shared"),
+                document("A-RESOURCE-1", ENTITY_A, ALICE, "2026-10-06T00:00:00Z", "resource-shared"),
+                document("A-RESOURCE-2", ENTITY_A, BOB, "2026-10-05T00:00:00Z", "resource-shared"),
+                document("A-RESOURCE-3", ENTITY_A, ALICE, "2026-10-04T00:00:00Z", "resource-shared"));
+        lenient().when(repository.findByResourceId(eq("resource-shared"), any(Pageable.class)))
+                .thenAnswer(invocation -> page(sameResourceAcrossTenants, invocation.getArgument(1)));
+        lenient().when(repository.countByResourceId("resource-shared"))
+                .thenReturn(Mono.just((long) sameResourceAcrossTenants.size()));
+        when(repository.findByEntityIdAndResourceId(eq(ENTITY_A), eq("resource-shared"), any(Pageable.class)))
+                .thenAnswer(invocation -> page(sameResourceAcrossTenants.stream()
+                        .filter(doc -> ENTITY_A.equals(doc.getEntityId())).toList(), invocation.getArgument(2)));
+        when(repository.countByEntityIdAndResourceId(ENTITY_A, "resource-shared"))
+                .thenReturn(Mono.just(3L));
+
+        assertPage(adapter.findByResourceId("resource-shared", new PageRequest(0, 2)),
+                auth("SUPER_ADMIN", ENTITY_A, "root"), 0, 3,
+                "A-RESOURCE-1", "A-RESOURCE-2");
+    }
+
     private void assertPage(Mono<PageResult<MaintenanceOrder>> result,
             AbstractAuthenticationToken authentication,
             int pageNumber,
@@ -153,11 +176,16 @@ class MaintenanceOrderPaginationOwnershipTest {
     }
 
     private MaintenanceOrderDocument document(String code, String entityId, String owner, String createdAt) {
+        return document(code, entityId, owner, createdAt, "resource-" + code);
+    }
+
+    private MaintenanceOrderDocument document(
+            String code, String entityId, String owner, String createdAt, String resourceId) {
         Instant timestamp = Instant.parse(createdAt);
         return MaintenanceOrderDocument.builder()
                 .id("id-" + code)
                 .orderCode(code)
-                .resourceId("resource-" + code)
+                .resourceId(resourceId)
                 .resourcePlate("PLATE-" + code)
                 .entityId(entityId)
                 .reportedByDni(owner)
