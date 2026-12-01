@@ -212,12 +212,12 @@ class MultiTenancyIntegrationTest {
         String originalReason = docB.getFailureReason();
 
         webTestClient.mutateWith(mockJwt()
-                        .authorities(new SimpleGrantedAuthority("ROLE_OPERADOR_ENTIDAD"))
+                        .authorities(new SimpleGrantedAuthority("ROLE_ENTIDAD_ADMIN"))
                         .jwt(jwt -> jwt
-                                .subject("operator-a")
-                                .claim("preferred_username", "operator-a")
+                                .subject("entity-admin-a")
+                                .claim("preferred_username", "entity-admin-a")
                                 .claim("eid", ENTITY_A)
-                                .claim("roles", List.of("OPERADOR_ENTIDAD"))))
+                                .claim("roles", List.of("ENTIDAD_ADMIN"))))
                 .patch()
                 .uri("/api/v1/maintenance-orders/" + ORDER_B_ID + "/cancel")
                 .contentType(MediaType.APPLICATION_JSON)

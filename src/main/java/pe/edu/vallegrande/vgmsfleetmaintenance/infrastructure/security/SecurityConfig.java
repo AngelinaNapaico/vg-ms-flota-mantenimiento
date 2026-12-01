@@ -79,6 +79,14 @@ public class SecurityConfig {
                                                 exchanges.pathMatchers(NON_PROD_PUBLIC_PATHS).permitAll();
                                         }
                                         exchanges
+                                                        .pathMatchers(HttpMethod.POST,
+                                                                        "/api/v1/maintenance-orders/*/technical-discharge")
+                                                        .hasAnyRole(RoleConstants.CRITICAL_OPERATION_ROLE_NAMES
+                                                                        .toArray(String[]::new))
+                                                        .pathMatchers(HttpMethod.PATCH,
+                                                                        "/api/v1/maintenance-orders/*/cancel")
+                                                        .hasAnyRole(RoleConstants.CRITICAL_OPERATION_ROLE_NAMES
+                                                                        .toArray(String[]::new))
                                                         .pathMatchers(HttpMethod.GET, "/api/v1/maintenance-orders/**")
                                                         .hasAnyRole(READ_ROLES)
                                                         .pathMatchers(HttpMethod.POST, "/api/v1/maintenance-orders/**")

@@ -1,5 +1,7 @@
 package pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.security;
 
+import java.util.List;
+
 /**
  * Security role constants for method-level SpEL authorization expressions.
  * Enforces principle of least privilege: supervisory and analytical roles
@@ -20,4 +22,7 @@ public final class RoleConstants {
 
     public static final String READ_ROLES = "hasAnyRole('SUPER_ADMIN', 'ADMIN', 'MUNICIPALIDAD_ADMIN', 'ENTIDAD_ADMIN', 'OPERADOR_ENTIDAD', 'CIUDADANO', 'ANALISTA', 'ANALISTA_ENTIDAD')";
     public static final String WRITE_ROLES = "hasAnyRole('SUPER_ADMIN', 'ADMIN', 'ENTIDAD_ADMIN', 'OPERADOR_ENTIDAD')";
+    public static final List<String> CRITICAL_OPERATION_ROLE_NAMES = List.of(SUPER_ADMIN, ADMIN, ENTIDAD_ADMIN);
+    public static final String CRITICAL_OPERATION_ROLES = "hasAnyRole('" + SUPER_ADMIN + "', '" + ADMIN +
+            "', '" + ENTIDAD_ADMIN + "')";
 }

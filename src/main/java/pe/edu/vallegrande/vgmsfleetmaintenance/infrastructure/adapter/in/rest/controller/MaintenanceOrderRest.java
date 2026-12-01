@@ -197,7 +197,7 @@ public class MaintenanceOrderRest {
         }
 
         @PostMapping("/{id}/technical-discharge")
-        @PreAuthorize(RoleConstants.WRITE_ROLES)
+        @PreAuthorize(RoleConstants.CRITICAL_OPERATION_ROLES)
         @Operation(summary = "Issue technical discharge and restore resource availability")
         public Mono<ResponseEntity<ApiResponse<MaintenanceOrderDetailResponse>>> issueTechnicalDischarge(
                         @PathVariable @NotBlank @Size(min = 1, max = PATH_ID_MAX_LENGTH) @Pattern(regexp = PATH_ID_PATTERN, message = "Invalid ID format") String id,
@@ -210,7 +210,7 @@ public class MaintenanceOrderRest {
         }
 
         @PatchMapping("/{id}/cancel")
-        @PreAuthorize(RoleConstants.WRITE_ROLES)
+        @PreAuthorize(RoleConstants.CRITICAL_OPERATION_ROLES)
         @Operation(summary = "Cancel maintenance order and restore resource availability")
         public Mono<ResponseEntity<ApiResponse<MaintenanceOrderDetailResponse>>> cancel(
                         @PathVariable @NotBlank @Size(min = 1, max = PATH_ID_MAX_LENGTH) @Pattern(regexp = PATH_ID_PATTERN, message = "Invalid ID format") String id,

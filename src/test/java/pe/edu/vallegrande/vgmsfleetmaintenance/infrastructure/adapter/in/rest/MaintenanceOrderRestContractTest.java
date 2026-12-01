@@ -195,7 +195,7 @@ class MaintenanceOrderRestContractTest {
                  "exitMileage":45220,"finalCost":1450.00,"remarks":"Ready for patrol"}
                 """;
 
-        assertDetailResponse(authenticatedClient().post().uri(BASE_URI + "/" + ORDER_ID + "/technical-discharge")
+        assertDetailResponse(authenticatedClient("ENTIDAD_ADMIN").post().uri(BASE_URI + "/" + ORDER_ID + "/technical-discharge")
                 .contentType(MediaType.APPLICATION_JSON).bodyValue(request).exchange(), 200,
                 "Technical discharge issued");
     }
@@ -204,15 +204,19 @@ class MaintenanceOrderRestContractTest {
     void cancelPreservesDetailJsonContract() {
         when(useCase.cancel(ORDER_ID, "Reviewed and cleared", "")).thenReturn(Mono.just(order()));
 
-        assertDetailResponse(authenticatedClient().patch().uri(BASE_URI + "/" + ORDER_ID + "/cancel")
+        assertDetailResponse(authenticatedClient("ENTIDAD_ADMIN").patch().uri(BASE_URI + "/" + ORDER_ID + "/cancel")
                 .contentType(MediaType.APPLICATION_JSON).bodyValue("{\"reason\":\"Reviewed and cleared\"}")
                 .exchange(), 200, "Maintenance order cancelled");
     }
 
     private WebTestClient authenticatedClient() {
+        return authenticatedClient("OPERADOR_ENTIDAD");
+    }
+
+    private WebTestClient authenticatedClient(String role) {
         return webTestClient.mutateWith(mockJwt()
-                .authorities(new SimpleGrantedAuthority("ROLE_OPERADOR_ENTIDAD"))
-                .jwt(jwt -> jwt.subject("operator-1").claim("eid", ENTITY_ID)));
+                .authorities(new SimpleGrantedAuthority("ROLE_" + role))
+                .jwt(jwt -> jwt.subject("user-1").claim("eid", ENTITY_ID)));
     }
 
     private void assertDetailResponse(WebTestClient.ResponseSpec response, int status, String message) {

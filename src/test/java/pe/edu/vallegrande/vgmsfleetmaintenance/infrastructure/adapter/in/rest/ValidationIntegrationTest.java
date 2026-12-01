@@ -183,7 +183,7 @@ class ValidationIntegrationTest {
     }
 
     @Test
-    @WithMockUser(roles = "OPERADOR_ENTIDAD")
+    @WithMockUser(roles = "ENTIDAD_ADMIN")
     @DisplayName("Should return 422 when finalCost exceeds scale of 2 decimals or business maximum")
     void shouldReturn422WhenFinalCostViolatesPrecisionOrMaximum() {
         String invalidDischargePayload = """
