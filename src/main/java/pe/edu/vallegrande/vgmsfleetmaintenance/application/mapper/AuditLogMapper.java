@@ -35,10 +35,16 @@ public final class AuditLogMapper {
                         : error.getClass().getSimpleName();
         return new RecordAuditLogRequest(
                 action != null && !action.isBlank() ? action : MaintenanceOrderFallbackConstants.UNKNOWN_VALUE,
-                orderCode != null && !orderCode.isBlank() ? orderCode : "N/A",
-                resourceId != null && !resourceId.isBlank() ? resourceId : "N/A",
+                orderCode != null && !orderCode.isBlank()
+                        ? orderCode
+                        : MaintenanceOrderFallbackConstants.NOT_AVAILABLE_VALUE,
+                resourceId != null && !resourceId.isBlank()
+                        ? resourceId
+                        : MaintenanceOrderFallbackConstants.NOT_AVAILABLE_VALUE,
                 actor != null && !actor.isBlank() ? actor : MaintenanceOrderFallbackConstants.ANONYMOUS_ACTOR,
-                tenant != null && !tenant.isBlank() ? tenant : "N/A",
+                tenant != null && !tenant.isBlank()
+                        ? tenant
+                        : MaintenanceOrderFallbackConstants.NOT_AVAILABLE_VALUE,
                 result != null && !result.isBlank() ? result : MaintenanceOrderFallbackConstants.UNKNOWN_VALUE,
                 correlationId != null && !correlationId.isBlank() ? correlationId : UUID.randomUUID().toString(),
                 sanitizedErrorType);
