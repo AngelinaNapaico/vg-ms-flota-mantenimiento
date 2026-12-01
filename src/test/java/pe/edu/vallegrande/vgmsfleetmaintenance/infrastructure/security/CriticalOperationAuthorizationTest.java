@@ -141,7 +141,7 @@ class CriticalOperationAuthorizationTest {
         when(useCase.passToQualityControl(anyString())).thenReturn(Mono.just(order()));
         when(useCase.issueTechnicalDischarge(anyString(), any(TechnicalDischargeReport.class)))
                 .thenReturn(Mono.just(order()));
-        when(useCase.cancel(anyString(), anyString(), anyString())).thenReturn(Mono.just(order()));
+        when(useCase.cancel(anyString(), anyString())).thenReturn(Mono.just(order()));
     }
 
     private void assertStatus(WebTestClient client, Mutation mutation, int status) {

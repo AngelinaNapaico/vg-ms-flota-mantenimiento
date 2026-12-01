@@ -43,7 +43,7 @@ public interface MaintenanceOrderUseCase {
 
     Mono<MaintenanceOrder> issueTechnicalDischarge(String id, TechnicalDischargeReport dischargeReport, String token);
 
-    Mono<MaintenanceOrder> cancel(String id, String reason, String remarks);
+    Mono<MaintenanceOrder> cancel(String id, String reason);
 
-    Mono<MaintenanceOrder> cancel(String id, String reason, String remarks, String token);
+    Mono<MaintenanceOrder> cancel(String id, String reason, String token);
 }

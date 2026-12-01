@@ -332,7 +332,7 @@ class MaintenanceOrderServiceTest {
         when(repositoryPort.findByIdAndEntityId("order-done-1", "ent-policia"))
                 .thenReturn(Mono.just(completedOrder));
 
-        StepVerifier.create(useCase.cancel("order-done-1", "Duplicate", ""))
+        StepVerifier.create(useCase.cancel("order-done-1", "Duplicate"))
                 .expectError(DomainException.class)
                 .verify();
 
@@ -498,7 +498,7 @@ class MaintenanceOrderServiceTest {
                 .expectNextMatches(o -> o.getOrderStatus() == OrderStatus.IN_QUALITY_CONTROL)
                 .verifyComplete();
 
-        StepVerifier.create(useCase.cancel("order-life-1", "Unit decommissioned", "Audit test"))
+        StepVerifier.create(useCase.cancel("order-life-1", "Unit decommissioned"))
                 .expectNextMatches(o -> o.getOrderStatus() == OrderStatus.CANCELLED)
                 .verifyComplete();
 

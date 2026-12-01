@@ -216,7 +216,7 @@ public class MaintenanceOrderRest {
                         @PathVariable @NotBlank @Size(min = 1, max = PATH_ID_MAX_LENGTH) @Pattern(regexp = PATH_ID_PATTERN, message = "Invalid ID format") String id,
                         @Valid @RequestBody CancelOrderRequest request) {
                 return toDetailResponse(
-                                useCase.cancel(id, request.getReason(), "")
+                                useCase.cancel(id, request.getReason())
                                                 .map(MaintenanceOrderRestMapper::toDetailResponse),
                                 HttpStatus.OK,
                                 "Maintenance order cancelled");

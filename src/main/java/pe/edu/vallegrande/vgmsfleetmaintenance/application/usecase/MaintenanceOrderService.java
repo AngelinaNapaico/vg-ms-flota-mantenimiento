@@ -207,12 +207,12 @@ public class MaintenanceOrderService implements MaintenanceOrderUseCase {
     }
 
     @Override
-    public Mono<MaintenanceOrder> cancel(String id, String reason, String remarks) {
-        return cancel(id, reason, remarks, null);
+    public Mono<MaintenanceOrder> cancel(String id, String reason) {
+        return cancel(id, reason, null);
     }
 
     @Override
-    public Mono<MaintenanceOrder> cancel(String id, String reason, String remarks, String token) {
+    public Mono<MaintenanceOrder> cancel(String id, String reason, String token) {
         log.info("Canceling maintenance order");
         return executeExternalSyncMutation(
                 id,

@@ -202,7 +202,7 @@ class MaintenanceOrderRestContractTest {
 
     @Test
     void cancelPreservesDetailJsonContract() {
-        when(useCase.cancel(ORDER_ID, "Reviewed and cleared", "")).thenReturn(Mono.just(order()));
+        when(useCase.cancel(ORDER_ID, "Reviewed and cleared")).thenReturn(Mono.just(order()));
 
         assertDetailResponse(authenticatedClient("ENTIDAD_ADMIN").patch().uri(BASE_URI + "/" + ORDER_ID + "/cancel")
                 .contentType(MediaType.APPLICATION_JSON).bodyValue("{\"reason\":\"Reviewed and cleared\"}")
