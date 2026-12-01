@@ -3,6 +3,7 @@ package pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.out.persi
 import org.junit.jupiter.api.Test;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.CompoundIndexes;
+import org.springframework.data.mongodb.core.index.Indexed;
 import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.out.persistence.mongodb.document.MaintenanceOrderDocument;
 
 import java.util.Arrays;
@@ -18,6 +19,13 @@ class MaintenanceOrderIndexDefinitionTest {
 
     @Test
     void declaresOnlyTheQueryBackedNonUniqueIndexesAndPreservesTheActiveUniqueIndex() {
+        try {
+            assertFalse(MaintenanceOrderDocument.class.getDeclaredField("entityId")
+                    .isAnnotationPresent(Indexed.class));
+        } catch (NoSuchFieldException exception) {
+            throw new AssertionError("MaintenanceOrderDocument must declare entityId", exception);
+        }
+
         CompoundIndexes indexes = MaintenanceOrderDocument.class.getAnnotation(CompoundIndexes.class);
         Map<String, CompoundIndex> byName = Arrays.stream(indexes.value())
                 .collect(Collectors.toMap(CompoundIndex::name, Function.identity()));
