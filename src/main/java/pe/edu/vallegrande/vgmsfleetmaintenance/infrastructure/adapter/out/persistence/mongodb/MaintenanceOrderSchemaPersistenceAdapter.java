@@ -2,7 +2,6 @@ package pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.out.persi
 
 import lombok.extern.slf4j.Slf4j;
 import org.bson.Document;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.data.domain.Sort;
@@ -35,7 +34,6 @@ public class MaintenanceOrderSchemaPersistenceAdapter implements MaintenanceOrde
 
     private final ReactiveMongoTemplate mongoTemplate;
 
-    @Autowired
     public MaintenanceOrderSchemaPersistenceAdapter(ReactiveMongoTemplate mongoTemplate) {
         this.mongoTemplate = mongoTemplate;
         disableTypeDiscriminator(mongoTemplate);
