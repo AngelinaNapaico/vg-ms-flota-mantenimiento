@@ -1,15 +1,17 @@
 package pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.exception;
 
-import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrderFallbackConstants;
+import com.fasterxml.jackson.core.JsonParseException;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.core.MethodParameter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.bind.support.WebExchangeBindException;
 import org.springframework.web.server.ResponseStatusException;
@@ -19,6 +21,7 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import pe.edu.vallegrande.vgmsfleetmaintenance.application.mapper.FieldNameMapper;
 import pe.edu.vallegrande.vgmsfleetmaintenance.application.mapper.ValidationMessageMapper;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.exception.DomainException;
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrderFallbackConstants;
 import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.adapter.in.rest.dto.response.ApiResponse;
 import pe.edu.vallegrande.vgmsfleetmaintenance.infrastructure.exception.custom.UpstreamServiceException;
 import reactor.core.publisher.Mono;
@@ -38,6 +41,7 @@ public class GlobalExceptionHandler {
     private static final int ERROR_REF_LENGTH = 8;
     private static final int MAX_SANITIZED_PATH_LENGTH = 120;
     private static final int MAX_CAUSE_DEPTH = 5;
+    private static final String INVALID_INPUT_MESSAGE = "Invalid or missing request input";
 
     @ExceptionHandler(WebExchangeBindException.class)
     public Mono<ResponseEntity<ApiResponse<Void>>> handleValidation(WebExchangeBindException ex) {
@@ -77,12 +81,16 @@ public class GlobalExceptionHandler {
 
     private Mono<ResponseEntity<ApiResponse<Void>>> validationResponse(Exception ex, Map<String, String> errors) {
         log.warn("Method validation error - type: {}, errorCount: {}", ex.getClass().getSimpleName(), errors.size());
+        return Mono.just(buildValidationResponse(errors));
+    }
+
+    private ResponseEntity<ApiResponse<Void>> buildValidationResponse(Map<String, String> errors) {
         ApiResponse<Void> body = ApiResponse.validationError(
                 HttpStatus.UNPROCESSABLE_ENTITY,
                 "Unprocessable Entity",
                 "Validation constraints failed",
                 errors);
-        return Mono.just(ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(body));
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(body);
     }
 
     @ExceptionHandler(DomainException.class)
@@ -164,13 +172,40 @@ public class GlobalExceptionHandler {
                     "Authentication required or invalid credentials");
         }
         if (ex instanceof ServerWebInputException) {
-            log.warn("Malformed input [ref={}, method={}, path={}, type={}]", errorRef, method, path, type);
+            ServerWebInputException inputException = (ServerWebInputException) ex;
+            if (!isUnreadableJsonBody(inputException)) {
+                Map<String, String> errors = new HashMap<>();
+                MethodParameter parameter = inputException.getMethodParameter();
+                String field = parameter != null && parameter.getParameterName() != null
+                        ? parameter.getParameterName()
+                        : "request";
+                errors.put(field, INVALID_INPUT_MESSAGE);
+                log.warn("Invalid request input [ref={}, method={}, path={}, type={}]",
+                        errorRef, method, path, type);
+                return buildValidationResponse(errors);
+            }
+            log.warn("Unreadable JSON body [ref={}, method={}, path={}, type={}]", errorRef, method, path, type);
             return buildResponse(
                     HttpStatus.BAD_REQUEST,
                     "Bad Request",
-                    "Malformed request payload or invalid parameter format");
+                    "Malformed JSON request body");
         }
         return null;
+    }
+
+    private boolean isUnreadableJsonBody(ServerWebInputException ex) {
+        MethodParameter parameter = ex.getMethodParameter();
+        if (parameter == null || !parameter.hasParameterAnnotation(RequestBody.class)) {
+            return false;
+        }
+        Throwable cause = ex;
+        while (cause != null) {
+            if (cause instanceof JsonParseException) {
+                return true;
+            }
+            cause = cause.getCause();
+        }
+        return false;
     }
 
     private ResponseEntity<ApiResponse<Void>> resolveStatusOrFallbackResponse(
