@@ -42,6 +42,17 @@ public class GlobalExceptionHandler {
     private static final int MAX_SANITIZED_PATH_LENGTH = 120;
     private static final int MAX_CAUSE_DEPTH = 5;
     private static final String INVALID_INPUT_MESSAGE = "Invalid or missing request input";
+    private static final String BAD_REQUEST_TITLE = "Bad Request";
+    private static final String UNAUTHORIZED_TITLE = "Unauthorized";
+    private static final String FORBIDDEN_TITLE = "Forbidden";
+    private static final String NOT_FOUND_TITLE = "Not Found";
+    private static final String METHOD_NOT_ALLOWED_TITLE = "Method Not Allowed";
+    private static final String CONFLICT_TITLE = "Conflict";
+    private static final String UNSUPPORTED_MEDIA_TYPE_TITLE = "Unsupported Media Type";
+    private static final String UNPROCESSABLE_ENTITY_TITLE = "Unprocessable Entity";
+    private static final String INTERNAL_SERVER_ERROR_TITLE = "Internal Server Error";
+    private static final String BAD_GATEWAY_TITLE = "Bad Gateway";
+    private static final String GENERIC_STATUS_TITLE = "Request Error";
 
     @ExceptionHandler(WebExchangeBindException.class)
     public Mono<ResponseEntity<ApiResponse<Void>>> handleValidation(WebExchangeBindException ex) {
@@ -50,7 +61,7 @@ public class GlobalExceptionHandler {
         Map<String, String> fieldErrors = extractFieldErrors(ex);
         ApiResponse<Void> body = ApiResponse.validationError(
                 HttpStatus.UNPROCESSABLE_ENTITY,
-                "Unprocessable Entity",
+                UNPROCESSABLE_ENTITY_TITLE,
                 "Validation constraints failed",
                 fieldErrors);
         return Mono.just(ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(body));
@@ -87,7 +98,7 @@ public class GlobalExceptionHandler {
     private ResponseEntity<ApiResponse<Void>> buildValidationResponse(Map<String, String> errors) {
         ApiResponse<Void> body = ApiResponse.validationError(
                 HttpStatus.UNPROCESSABLE_ENTITY,
-                "Unprocessable Entity",
+                UNPROCESSABLE_ENTITY_TITLE,
                 "Validation constraints failed",
                 errors);
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(body);
@@ -100,18 +111,18 @@ public class GlobalExceptionHandler {
         if (ex.isConflict()) {
             return Mono.just(buildResponse(
                     HttpStatus.CONFLICT,
-                    "Conflict",
+                    CONFLICT_TITLE,
                     DomainException.ACTIVE_ORDER_CONFLICT_MESSAGE));
         }
         if (ex.isNotFound()) {
             return Mono.just(buildResponse(
                     HttpStatus.NOT_FOUND,
-                    "Not Found",
+                    NOT_FOUND_TITLE,
                     "Requested maintenance order was not found"));
         }
         return Mono.just(buildResponse(
                 HttpStatus.UNPROCESSABLE_ENTITY,
-                "Unprocessable Entity",
+                UNPROCESSABLE_ENTITY_TITLE,
                 "Business rule violation or unprocessable entity"));
     }
 
@@ -126,7 +137,7 @@ public class GlobalExceptionHandler {
                 ex.getClass().getSimpleName(), ex.getOperation(), statusText, ex.getTechnicalCause());
         return Mono.just(buildResponse(
                 HttpStatus.BAD_GATEWAY,
-                "Bad Gateway",
+                BAD_GATEWAY_TITLE,
                 "Upstream external service communication failed"));
     }
 
@@ -162,13 +173,13 @@ public class GlobalExceptionHandler {
             Exception ex, String errorRef, String method, String path, String type) {
         if (ex instanceof AccessDeniedException) {
             log.warn("Access denied [ref={}, method={}, path={}, type={}]", errorRef, method, path, type);
-            return buildResponse(HttpStatus.FORBIDDEN, "Forbidden", "Access denied: insufficient permissions");
+            return buildResponse(HttpStatus.FORBIDDEN, FORBIDDEN_TITLE, "Access denied: insufficient permissions");
         }
         if (ex instanceof AuthenticationException) {
             log.warn("Authentication failure [ref={}, method={}, path={}, type={}]", errorRef, method, path, type);
             return buildResponse(
                     HttpStatus.UNAUTHORIZED,
-                    "Unauthorized",
+                    UNAUTHORIZED_TITLE,
                     "Authentication required or invalid credentials");
         }
         if (ex instanceof ServerWebInputException) {
@@ -187,7 +198,7 @@ public class GlobalExceptionHandler {
             log.warn("Unreadable JSON body [ref={}, method={}, path={}, type={}]", errorRef, method, path, type);
             return buildResponse(
                     HttpStatus.BAD_REQUEST,
-                    "Bad Request",
+                    BAD_REQUEST_TITLE,
                     "Malformed JSON request body");
         }
         return null;
@@ -215,17 +226,17 @@ public class GlobalExceptionHandler {
             HttpStatus status = resolved != null ? resolved : HttpStatus.INTERNAL_SERVER_ERROR;
             log.warn("Response status error [ref={}, method={}, path={}, status={}, type={}]",
                     errorRef, method, path, status.value(), type);
-            return buildResponse(status, status.getReasonPhrase(), resolvePublicStatusMessage(status));
+            return buildResponse(status, resolvePublicStatusTitle(status), resolvePublicStatusMessage(status));
         }
         if (ex instanceof DataIntegrityViolationException) {
             log.warn("Data integrity conflict [ref={}, method={}, path={}, type={}]", errorRef, method, path, type);
-            return buildResponse(HttpStatus.CONFLICT, "Conflict", "Data integrity conflict in persistent storage");
+            return buildResponse(HttpStatus.CONFLICT, CONFLICT_TITLE, "Data integrity conflict in persistent storage");
         }
         log.error("Unhandled server error [ref={}, method={}, path={}, type={}, cause={}]",
                 errorRef, method, path, type, resolveCauseType(ex));
         return buildResponse(
                 HttpStatus.INTERNAL_SERVER_ERROR,
-                "Internal Server Error",
+                INTERNAL_SERVER_ERROR_TITLE,
                 "An unexpected error occurred");
     }
 
@@ -273,6 +284,21 @@ public class GlobalExceptionHandler {
             case CONFLICT -> "Request conflicts with the current state of the resource";
             case UNSUPPORTED_MEDIA_TYPE -> "Unsupported media type in request";
             default -> "Request cannot be processed by the server";
+        };
+    }
+
+    private String resolvePublicStatusTitle(HttpStatus status) {
+        return switch (status) {
+            case BAD_REQUEST -> BAD_REQUEST_TITLE;
+            case UNAUTHORIZED -> UNAUTHORIZED_TITLE;
+            case FORBIDDEN -> FORBIDDEN_TITLE;
+            case NOT_FOUND -> NOT_FOUND_TITLE;
+            case METHOD_NOT_ALLOWED -> METHOD_NOT_ALLOWED_TITLE;
+            case CONFLICT -> CONFLICT_TITLE;
+            case UNSUPPORTED_MEDIA_TYPE -> UNSUPPORTED_MEDIA_TYPE_TITLE;
+            case UNPROCESSABLE_ENTITY -> UNPROCESSABLE_ENTITY_TITLE;
+            case INTERNAL_SERVER_ERROR -> INTERNAL_SERVER_ERROR_TITLE;
+            default -> GENERIC_STATUS_TITLE;
         };
     }
 
