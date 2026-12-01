@@ -4,7 +4,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.exception.DomainException;
-import pe.edu.vallegrande.vgmsfleetmaintenance.domain.exception.DomainConflictException;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrder;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.TechnicalDischargeReport;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.WorkshopDetail;
@@ -257,7 +256,7 @@ public class MaintenanceOrderService implements MaintenanceOrderUseCase {
                 .flatMap(existsActive -> {
                     if (Boolean.TRUE.equals(existsActive)) {
                         log.warn("Operational resource already has an active maintenance order");
-                        return Mono.error(new DomainConflictException(
+                        return Mono.error(DomainException.conflict(
                                 "Operational resource already has an active maintenance order"));
                     }
                     return Mono.empty();

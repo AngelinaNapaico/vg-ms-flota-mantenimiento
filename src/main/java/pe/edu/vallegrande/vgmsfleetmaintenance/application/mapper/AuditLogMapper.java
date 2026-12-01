@@ -3,6 +3,7 @@ package pe.edu.vallegrande.vgmsfleetmaintenance.application.mapper;
 import pe.edu.vallegrande.vgmsfleetmaintenance.domain.model.MaintenanceOrderFallbackConstants;
 import pe.edu.vallegrande.vgmsfleetmaintenance.application.dto.request.RecordAuditLogRequest;
 import pe.edu.vallegrande.vgmsfleetmaintenance.application.dto.response.AuditLogResponse;
+import pe.edu.vallegrande.vgmsfleetmaintenance.domain.exception.DomainException;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -12,6 +13,8 @@ import java.util.UUID;
  * into structured application request and response records.
  */
 public final class AuditLogMapper {
+
+    private static final String CONFLICT_AUDIT_ERROR_TYPE = "DomainConflictException";
 
     private AuditLogMapper() {
     }
@@ -25,7 +28,11 @@ public final class AuditLogMapper {
             String result,
             String correlationId,
             Throwable error) {
-        String sanitizedErrorType = error != null ? error.getClass().getSimpleName() : "NONE";
+        String sanitizedErrorType = error == null
+                ? "NONE"
+                : error instanceof DomainException domainException && domainException.isConflict()
+                        ? CONFLICT_AUDIT_ERROR_TYPE
+                        : error.getClass().getSimpleName();
         return new RecordAuditLogRequest(
                 action != null && !action.isBlank() ? action : MaintenanceOrderFallbackConstants.UNKNOWN_VALUE,
                 orderCode != null && !orderCode.isBlank() ? orderCode : "N/A",
